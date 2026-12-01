@@ -97,7 +97,8 @@ export function parseJobsLibrary(rows: readonly (readonly string[])[]): CareerLi
     const row = rows[index];
     if (isBlankRow(row)) continue;
     const company = normalizeText(String(row[columns.company] ?? ""));
-    const title = normalizeText(String(row[columns.title] ?? ""));
+    let title = normalizeText(String(row[columns.title] ?? ""));
+    title = title.replace(/\bDigitial\b/gi, "Digital");
     if (!company || !title) {
       issues.push({
         source: "jobs",

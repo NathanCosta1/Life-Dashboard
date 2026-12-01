@@ -47,6 +47,8 @@ export type BookLibrary = {
   books: BookRecord[];
   read: BookRecord[];
   toRead: BookRecord[];
+  awaitingReview: BookRecord[];
+  currentlyReading: BookRecord[];
   ratingBands: RatingBand[];
   readByYear: Record<string, number>;
   authorCounts: Array<{ author: string; count: number }>;

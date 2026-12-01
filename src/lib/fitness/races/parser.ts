@@ -272,3 +272,142 @@ export function parseRaceLibrary(rows: readonly (readonly string[])[], now = new
   };
   return { title: "Races", races, summary, issues };
 }
+
+export function parseRaceDocument(blocks: readonly { style: string | null; text: string }[]): RaceLibrary {
+  const issues: RaceIssue[] = [];
+  const races: RaceRecord[] = [];
+  let current: RaceRecord | null = null;
+
+  const finish = () => {
+    if (!current) return;
+    races.push(current);
+  };
+
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index];
+    const text = block.text.trim();
+    if (block.style === "HEADING_1") {
+      finish();
+      const name = text.replace(/^\d+\)\s*/, "").replace(/\s*@.*$/, "").trim();
+      const distance = getDistance(name);
+      current = {
+        id: `doc-race-${index}-${name}`,
+        name,
+        location: text.match(/@\s*(.+)$/)?.[1]?.trim() ?? null,
+        date: null,
+        dateLabel: null,
+        dayOfWeek: null,
+        timeOfDay: null,
+        companions: [],
+        companionText: null,
+        training: null,
+        goals: null,
+        primaryTimeSeconds: null,
+        primaryTimeLabel: null,
+        placeLabel: null,
+        distanceLabel: distance.label,
+        distanceMeters: distance.meters,
+        distance: distance.distance,
+        splits: [],
+        splitLabels: [],
+        watchStats: null,
+        courseConditions: null,
+        weather: null,
+        weight: null,
+        weightRaw: null,
+        price: null,
+        amenities: null,
+        playlist: null,
+        resultsUrl: null,
+        picturesUrl: null,
+        notes: null,
+        people: [],
+        status: "unknown",
+        sourceRowNumber: index + 1,
+      };
+      continue;
+    }
+    if (!current) continue;
+    const field = text.match(/^([^:]+):\s*(.*)$/);
+    if (!field) {
+      current.notes = [current.notes, text].filter(Boolean).join("\n") || null;
+      continue;
+    }
+    const label = field[1].trim().toLowerCase();
+    const value = field[2].trim();
+    if (label === "date") {
+      const dateMatch = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dateMatch) {
+        const [, month, day, year] = dateMatch;
+        current.date = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+      }
+      current.dateLabel = value;
+    } else if (label === "ran w/") {
+      current.companionText = value;
+      current.companions = value.split(/,\s*|\s*&\s*/).map((name) => name.trim()).filter(Boolean);
+    } else if (label === "training") current.training = value;
+    else if (label === "goals") current.goals = value;
+    else if (label === "time") {
+      current.primaryTimeLabel = value;
+      current.primaryTimeSeconds = parseDuration(value, current.distance);
+    } else if (label === "place") current.placeLabel = value;
+    else if (label === "splits") current.splits = value.split(/\s*[·,]\s*/).filter(Boolean);
+    else if (label === "my watch stats") current.watchStats = value;
+    else if (label === "course conditions") current.courseConditions = value;
+    else if (label === "weather") current.weather = value;
+    else if (label === "amenities") current.amenities = value;
+    else if (label === "results") current.resultsUrl = validUrl(value);
+    else if (label === "pictures") current.picturesUrl = validUrl(value);
+    else if (label === "misc" || label === "notes") current.notes = value;
+  }
+  finish();
+
+  races.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const completed = races.filter((race) => race.primaryTimeSeconds !== null);
+  const personalBests: PersonalBest[] = [];
+  for (const distance of ["5k", "10k", "half-marathon"] as const) {
+    const best = completed
+      .filter((race) => race.distance === distance)
+      .sort((a, b) => (a.primaryTimeSeconds ?? Infinity) - (b.primaryTimeSeconds ?? Infinity))[0];
+    if (best) personalBests.push({
+      distance,
+      label: distance === "5k" ? "5K" : distance === "10k" ? "10K" : "Half Marathon",
+      race: best,
+    });
+  }
+  const yearMap = new Map<number, number>();
+  const distanceMap = new Map<RaceDistance | "unknown", number>();
+  for (const race of races) {
+    if (race.date) {
+      const year = Number(race.date.slice(0, 4));
+      yearMap.set(year, (yearMap.get(year) ?? 0) + 1);
+    }
+    const key = race.distance ?? "unknown";
+    distanceMap.set(key, (distanceMap.get(key) ?? 0) + 1);
+  }
+  const dated = races.filter((race) => race.date);
+  const distanceLabels = new Map<RaceDistance | "unknown", string>([
+    ["5k", "5K"], ["10k", "10K"], ["half-marathon", "Half Marathon"], ["marathon", "Marathon"], ["other", "Other"], ["unknown", "Unknown"],
+  ]);
+  return {
+    title: "Races",
+    races,
+    issues,
+    summary: {
+      raceCount: races.length,
+      completedCount: completed.length,
+      upcomingCount: 0,
+      unknownCount: races.length - completed.length,
+      validTimeCount: completed.length,
+      firstRace: dated.at(-1) ?? null,
+      latestRace: dated[0] ?? null,
+      personalBests,
+      racesByYear: [...yearMap.entries()].sort(([a], [b]) => a - b).map(([year, count]) => ({ year, count })),
+      racesByDistance: [...distanceMap.entries()].map(([name, count]) => ({ name, label: distanceLabels.get(name) ?? "Unknown", count })).sort((a, b) => b.count - a.count),
+      notesCount: races.filter((race) => race.notes).length,
+      watchStatsCount: races.filter((race) => race.watchStats).length,
+      multiPersonRaceCount: races.filter((race) => race.companions.length > 1).length,
+      podiumCount: 0,
+    },
+  };
+}

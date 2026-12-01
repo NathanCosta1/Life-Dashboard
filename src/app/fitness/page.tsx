@@ -14,6 +14,9 @@ export default function FitnessPage() {
         <Link href="/fitness/races" className="fitness-races-card">
           <span>02</span><div><p>Finish-line archive</p><h2>Races</h2><small>Results, times, and race-day notes</small></div><strong aria-hidden="true">→</strong>
         </Link>
+        <Link href="/fitness/lifting" className="fitness-races-card">
+          <span>03</span><div><p>Mon / Wed / Fri</p><h2>Lifting</h2><small>PRs, max tests, and sessions</small></div><strong aria-hidden="true">→</strong>
+        </Link>
       </section>
     </div>
   );
