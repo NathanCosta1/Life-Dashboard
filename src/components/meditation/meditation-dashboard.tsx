@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import type { MeditationData, MeditationDay, MeditationYearData } from "@/lib/meditation/types";
 import "./meditation.css";
 
@@ -99,11 +98,16 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
     : null;
   const copySummary = async () => {
     const text = `${year.year} meditation: ${year.summary.totalSessions} sessions, ${formatMinutes(year.summary.totalMinutes)}, ${year.summary.activeDays} active days, ${year.summary.longestStreak}-day longest streak.`;
+    if (!navigator.clipboard) {
+      setCopyMessage("Copy is unavailable in this browser.");
+      return;
+    }
+
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage("Summary copied");
+      setCopyMessage("Summary copied.");
     } catch {
-      setCopyMessage("Copy was not available");
+      setCopyMessage("Could not copy the summary. Select and copy it manually.");
     }
   };
 
@@ -119,9 +123,6 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
       <div className="meditation-ambient" aria-hidden="true" />
       <header className="meditation-header">
         <div>
-          <Link className="meditation-back-link" href="/" aria-label="Back to Life Dashboard">
-            <span aria-hidden="true">←</span> Dashboard
-          </Link>
           <p className="meditation-kicker">Meditation practice</p>
           <h1>{year.year} in stillness</h1>
         </div>
@@ -272,25 +273,19 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
               <h2 id="constellation-title">Time of day</h2>
             </div>
           </div>
-          <div className="constellation constellation-list" aria-label="Meditation sessions by time of day">
-            {year.timeOfDay.map((bucket, index) => (
-              <article
+          <div className="constellation constellation-list">
+            {year.timeOfDay.map((bucket) => (
+              <button
+                type="button"
                 key={bucket.name}
-                className={`constellation-node constellation-${index + 1}`}
+                className="constellation-node"
+                onClick={() => setSelectedDay(bucket.sessionCount ? year.days.find((day) => day.sessions.some((session) => session.timeOfDay === bucket.name)) ?? null : null)}
+                aria-label={`${bucket.name}: ${bucket.sessionCount} sessions, ${formatMinutes(bucket.totalMinutes)}, ${bucket.share.toFixed(0)} percent of sessions`}
               >
                 <span>{bucket.name}</span>
                 <strong>{bucket.sessionCount}</strong>
-                <small>{bucket.share.toFixed(0)}% of sessions</small>
-              </article>
-            ))}
-          </div>
-          <div className="constellation-table">
-            {year.timeOfDay.map((bucket) => (
-              <div key={bucket.name}>
-                <span>{bucket.name}</span>
-                <strong>{formatMinutes(bucket.totalMinutes)}</strong>
-                <small>{bucket.share.toFixed(0)}% of sessions</small>
-              </div>
+                <small>{formatMinutes(bucket.totalMinutes)} · {bucket.share.toFixed(0)}% of sessions</small>
+              </button>
             ))}
           </div>
         </section>

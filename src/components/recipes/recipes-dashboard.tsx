@@ -59,7 +59,7 @@ export function RecipesDashboard({ data }: { data: RecipeLibrary }) {
       <header className="recipes-header">
         <div>
           <Link className="recipes-back-link" href="/" aria-label="Back to Life Dashboard">
-            <span aria-hidden="true">←</span> Dashboard
+            <span aria-hidden="true">←</span> Life Dashboard
           </Link>
           <p className="recipes-kicker">Recipe index</p>
           <h1>Recipes &amp; meal ideas</h1>
@@ -188,15 +188,11 @@ export function RecipesDashboard({ data }: { data: RecipeLibrary }) {
               {selected.needsRecipe && <span>Needs recipe details</span>}
               {selected.template && <span>Template</span>}
             </div>
-            <section className="recipes-dialog-details" aria-label="Details">
-              <p>{selected.note ? "Notes recorded" : "No extra details recorded"}</p>
-              {selected.note ? (
-                <div className="recipes-dialog-note-block">{selected.note}</div>
-              ) : (
-                <p className="recipes-dialog-status">
-                  This document is a meal index. It does not include ingredients or preparation steps for this idea.
-                </p>
-              )}
+            <section className="recipes-dialog-details" aria-label="Recipe details">
+              <p>Details</p>
+              {selected.note
+                ? <div className="recipes-dialog-note-block">{selected.note}</div>
+                : <p className="recipes-dialog-status">Cooking directions are not recorded for this idea.</p>}
             </section>
           </div>
         )}

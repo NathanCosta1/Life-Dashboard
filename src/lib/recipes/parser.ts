@@ -104,7 +104,7 @@ export function parseRecipeDocument(title: string | null, blocks: readonly Recip
       continue;
     }
 
-    if (/^[⏳❤️💼]\s*=/u.test(raw)) continue;
+    if (/^[⏳❤️💼]\s*=/u.test(raw.replace(/\uFE0F/gu, ""))) continue;
     if (/^No special recipe:/i.test(raw) || /^Some ideas below,/i.test(raw)) {
       sourceNote = raw;
       continue;
@@ -118,7 +118,7 @@ export function parseRecipeDocument(title: string | null, blocks: readonly Recip
 
     const markers = extractMarkers(raw);
     const parenthetical = extractParenthetical(raw);
-    const needsMarkersRemoved = raw.replace(/[⏳❤️💼]/gu, "").replace(/\s{2,}/g, " ").trim();
+    const needsMarkersRemoved = raw.replace(/[⏳❤️💼]/gu, "").replace(/\uFE0F/gu, "").replace(/\s{2,}/g, " ").trim();
     const name = needsMarkersRemoved
       .replace(/\s*\([^)]*\)\s*$/, "")
       .replace(/\s*[—-]\s*[^—-]+$/, "")
