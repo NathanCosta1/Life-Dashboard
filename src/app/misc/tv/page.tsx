@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { loadTvLibrary } from "@/lib/tv/data";
 
+export const dynamic = "force-dynamic";
+
 export default async function TvPage() {
   const data = await loadTvLibrary();
   const shelves = [

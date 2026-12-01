@@ -151,20 +151,31 @@ export async function listSheetTabs(spreadsheetId: string) {
     throw new Error("A Google Sheets spreadsheetId is required.");
   }
 
-  const response = await createSheetsClient().spreadsheets.get({
-    spreadsheetId,
-    includeGridData: false,
-    fields: "sheets(properties(title,index,gridProperties(rowCount,columnCount)))",
-  });
+  const getTabs = unstable_cache(
+    async () => {
+      const response = await createSheetsClient().spreadsheets.get({
+        spreadsheetId,
+        includeGridData: false,
+        fields: "sheets(properties(title,index,gridProperties(rowCount,columnCount)))",
+      });
 
-  return (response.data.sheets ?? [])
-    .map(({ properties }) => properties)
-    .filter((properties): properties is NonNullable<typeof properties> & { title: string } => Boolean(properties?.title))
-    .map((properties) => ({
-      title: properties.title,
-      rowCount: properties.gridProperties?.rowCount ?? null,
-      columnCount: properties.gridProperties?.columnCount ?? null,
-    }));
+      return (response.data.sheets ?? [])
+        .map(({ properties }) => properties)
+        .filter((properties): properties is NonNullable<typeof properties> & { title: string } => Boolean(properties?.title))
+        .map((properties) => ({
+          title: properties.title,
+          rowCount: properties.gridProperties?.rowCount ?? null,
+          columnCount: properties.gridProperties?.columnCount ?? null,
+        }));
+    },
+    ["google-sheet-tabs", spreadsheetId],
+    {
+      revalidate: DEFAULT_REVALIDATE_SECONDS,
+      tags: ["google-sheets"],
+    },
+  );
+
+  return getTabs();
 }
 
 export async function readSheet<T>({
