@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { loadTechLibrary } from "@/lib/tech/data";
 
+export const dynamic = "force-dynamic";
+
 export default async function TechPage() {
   const data = await loadTechLibrary();
   const categories = [...new Set(data.owned.map((item) => item.category))].sort();
