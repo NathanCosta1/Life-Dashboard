@@ -74,6 +74,7 @@ export function parseRecipeDocument(title: string | null, blocks: readonly Recip
     "mediterranean", "(non-egg) breakfast-y meals", "pasta", "fish", "rice & beans",
     "meatloaf", "nachos", "cloud bread", "vegetables", "fruit", "asian",
     "cookies", "need to create",
+    "self-breaded chicken",
   ]);
 
   for (let index = 0; index < blocks.length; index += 1) {
@@ -103,7 +104,7 @@ export function parseRecipeDocument(title: string | null, blocks: readonly Recip
       continue;
     }
 
-    if (/^[⏳❤️💼]\s*=/u.test(raw)) continue;
+    if (/^[⏳❤️💼]\s*=/u.test(raw.replace(/\uFE0F/gu, ""))) continue;
     if (/^No special recipe:/i.test(raw) || /^Some ideas below,/i.test(raw)) {
       sourceNote = raw;
       continue;
@@ -117,7 +118,7 @@ export function parseRecipeDocument(title: string | null, blocks: readonly Recip
 
     const markers = extractMarkers(raw);
     const parenthetical = extractParenthetical(raw);
-    const needsMarkersRemoved = raw.replace(/[⏳❤️💼]/gu, "").replace(/\s{2,}/g, " ").trim();
+    const needsMarkersRemoved = raw.replace(/[⏳❤️💼]/gu, "").replace(/\uFE0F/gu, "").replace(/\s{2,}/g, " ").trim();
     const name = needsMarkersRemoved
       .replace(/\s*\([^)]*\)\s*$/, "")
       .replace(/\s*[—-]\s*[^—-]+$/, "")

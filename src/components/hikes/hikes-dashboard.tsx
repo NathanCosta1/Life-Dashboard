@@ -113,7 +113,7 @@ export function HikesDashboard({ data }: { data: HikingLibrary }) {
         <article><strong>{data.hikes.length}</strong><span>Recorded hikes</span></article>
         <article><strong>{data.totalLengthMiles.toFixed(1)} mi</strong><span>Total recorded distance</span></article>
         <article><strong>{data.totalElevationGainFeet.toLocaleString()} ft</strong><span>Total recorded gain</span></article>
-        <article><strong>{mostRecent?.title ?? "None recorded"}</strong><span>Latest source entry</span></article>
+        <article><strong>{mostRecent?.title ?? "None recorded"}</strong><span>Latest hike</span></article>
       </section>
 
       <section className="hikes-states" aria-labelledby="hikes-states-title">

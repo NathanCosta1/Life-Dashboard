@@ -295,30 +295,27 @@
 .data-details th, .data-details td { padding: 8px; border-bottom: 1px solid rgba(215, 167, 255, 0.08); text-align: left; }
 
 .meditation-lower-grid { display: grid; grid-template-columns: 1fr 0.82fr; gap: clamp(30px, 5vw, 80px); }
-.constellation { position: relative; height: 300px; }
-.constellation-node {
-  position: absolute;
-  width: var(--constellation-size);
-  height: var(--constellation-size);
-  border: 1px solid rgba(215, 167, 255, 0.24);
-  border-radius: 48% 52% 56% 44%;
+.constellation {
   display: grid;
-  place-items: center;
-  background: radial-gradient(circle, rgba(215, 167, 255, 0.26), rgba(90, 56, 127, 0.12) 62%, transparent 64%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.constellation-node {
+  min-height: 126px;
+  border: 1px solid rgba(215, 167, 255, 0.18);
+  border-radius: 18px 18px 18px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 16px;
+  background: linear-gradient(145deg, rgba(215, 167, 255, 0.12), rgba(90, 56, 127, 0.04));
   color: white;
   box-shadow: 0 0 28px rgba(215, 167, 255, 0.08);
 }
-.constellation-node span { font-size: 11px; color: #c9bdd6; }
-.constellation-node strong { position: absolute; font-family: Georgia, serif; font-size: 24px; }
-.constellation-1 { left: 12%; top: 48px; }
-.constellation-2 { left: 42%; top: 10px; }
-.constellation-3 { right: 10%; top: 90px; }
-.constellation-4 { left: 38%; bottom: 10px; }
-.constellation-table { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.constellation-table div { padding: 12px 14px; border-left: 1px solid rgba(215, 167, 255, 0.14); }
-.constellation-table span, .constellation-table strong, .constellation-table small { display: block; }
-.constellation-table strong { margin-top: 5px; }
-.constellation-table small { margin-top: 3px; color: #a99db4; }
+.constellation-node span { color: #c9bdd6; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.constellation-node strong { margin-top: 8px; font-family: Georgia, serif; font-size: 34px; }
+.constellation-node small { margin-top: 4px; color: var(--meditation-coral); }
 
 .weekday-wave {
   height: 260px;
@@ -429,7 +426,7 @@
   .meditation-lower-grid { gap: 20px; }
   .record-orbits { grid-template-columns: repeat(2, 1fr); }
   .record-orbits article { aspect-ratio: 1.1; border-radius: 38%; }
-  .constellation { height: 280px; }
+  .constellation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .copy-button { display: none; }
 }
 

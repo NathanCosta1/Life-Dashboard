@@ -301,10 +301,10 @@ export function FireDashboard({ model }: { model: FireDashboardModel }) {
       <button type="button" onClick={() => { setInputs(model.defaults); setContributionsGrow(false); setShowMonthlyValues(false); setRetirementPlanningEnabled(true); }} className="rounded-lg border px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">Reset dashboard values</button>
     </div>
 
-    <section className="mt-8 grid gap-4 lg:grid-cols-[280px_1fr]">
-      <div className="rounded-xl border bg-card p-5">
+    <section className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="min-w-0 rounded-xl border bg-card p-5">
         <h2 className="font-medium">Your assumptions</h2>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">These stay local to this calculator and never change your source sheets.</p>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">These settings stay local to this calculator.</p>
         <div className="mt-5 space-y-4">
           <InputField label="Investable portfolio" value={inputs.startingPortfolio} onChange={update("startingPortfolio")} />
           <div className="flex items-center justify-between gap-3"><p className="text-sm font-medium">Cash flow assumptions</p><div className="flex rounded-lg border bg-muted/30 p-0.5 text-xs">{["Annual", "Monthly"].map((period) => <button key={period} type="button" onClick={() => setShowMonthlyValues(period === "Monthly")} className={`rounded-md px-2.5 py-1 transition-colors ${showMonthlyValues === (period === "Monthly") ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>{period}</button>)}</div></div>
@@ -326,7 +326,7 @@ export function FireDashboard({ model }: { model: FireDashboardModel }) {
         {sourceParts.length > 0 && <p className="mt-2 text-xs leading-5 text-muted-foreground">Prefilled from dashboard data: {sourceParts.join(", ")}. Annual spending starts at a $40,000 planning baseline.</p>}
       </div>
 
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard label="Full FI progress" value={progress(result.fiProgress)} detail={`${money(inputs.startingPortfolio)} of ${money(result.fiNumber)} target`} />
           <MetricCard label="Coast FI progress" value={progress(result.coastProgress)} detail={`Target today: ${money(result.coastTarget)}`} />

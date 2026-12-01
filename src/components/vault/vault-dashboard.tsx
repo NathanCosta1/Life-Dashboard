@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type { VaultLibrary } from "@/lib/vault/types";
 import { lockVault, unlockVault } from "@/app/vault/actions";
 
@@ -60,7 +61,10 @@ function VaultGate({ onUnlocked }: { onUnlocked: () => void }) {
   return (
     <div className={`vault-gate vault-gate-${status}`} key={attempt}>
       <div className="vault-grid" aria-hidden="true" />
-      <main className="vault-terminal" aria-label="Private vault access">
+      <Link href="/misc" className="vault-back-link">
+        <span aria-hidden="true">←</span> Back to MISC
+      </Link>
+      <div className="vault-terminal" aria-label="Private vault access">
         <header className="vault-terminal-header">
           <span>PRIVATE NODE // SECRET</span>
           <span>{statusText}</span>
@@ -84,7 +88,7 @@ function VaultGate({ onUnlocked }: { onUnlocked: () => void }) {
           <button type="button" onClick={() => enterDigit("0")} disabled={status === "verifying" || status === "granted"}><span>0</span></button>
           <button type="button" className="vault-key-enter" onClick={() => setAttempt((value) => value + 1)} aria-label="Submit sequence" disabled={digits.length !== 4}>ENT</button>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
@@ -156,7 +160,12 @@ export function VaultDashboard({ data, unlocked }: { data: VaultLibrary | null; 
   return (
     <div className="vault-theme">
       <header className="vault-page-header">
-        <div><p>SECRET PAGE</p><h1>Secret</h1></div>
+        <div>
+          <Link href="/misc" className="vault-back-link vault-back-link-inline">
+            <span aria-hidden="true">←</span> Back to MISC
+          </Link>
+          <p>SECRET PAGE</p><h1>Secret</h1>
+        </div>
         <button type="button" className="vault-lock-button" onClick={handleLock}>Lock page</button>
       </header>
       <section className="vault-metrics" aria-label="Vault summary">

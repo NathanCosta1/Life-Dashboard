@@ -14,6 +14,17 @@ Share each spreadsheet with the service account email as a Viewer. The helper ac
 a spreadsheet ID and A1 range, maps the first row to field names, and lets callers
 parse each row into a typed value. Reads are cached for one hour by default.
 
+The optional Secret vault has two server-only settings. Set both values in `.env.local`
+and never reuse the session secret as a public value:
+
+```text
+SECRET_VAULT_PIN=1234
+SECRET_VAULT_SESSION_SECRET=a-long-random-server-side-secret
+```
+
+Without both values the vault remains locked. The `inspect:secret` command reports
+tab dimensions only and intentionally does not print source values.
+
 The Finance integration should use stable spreadsheet IDs and named ranges or
 sheet tabs rather than relying on a Google Drive folder path. Moving a sheet
 within Drive does not change its spreadsheet ID. Renaming a tab or changing
@@ -49,11 +60,41 @@ counts, and basic inferred types. It intentionally does not print cell contents.
 - Finance
 - Music
 - Games
+  - Library
+  - Cornhole
+  - Random
+- Books
+- Jobs
+- Fitness
+  - Basketball
+  - Races
 - Meditation
 - Hikes
 - Recipes
-- Secret
-- Future placeholders for Fitness and Career
+- Misc
+  - Secret
+  - Screen Time
+  - Movies
+
+## Adding or updating a module
+
+Whenever a new module is added, update the
+[Life Dashboard data refresh skill](./.github/skills/life-dashboard-data-refresh/SKILL.md)
+in the same change. The skill entry should document:
+
+- the source type and environment variable,
+- the source tabs, document sections, or named ranges it reads,
+- the matching inspector command and package script,
+- the cache duration and whether refresh is automatic,
+- the files that contain parsing and derived calculations,
+- missing-value behavior and unit or plausible-value diagnostics,
+- how any subjective or one-off statistics are calculated,
+- parser tests and the recommended manual refresh cadence.
+
+Use the refresh skill after source data changes, cached data looks stale, headers
+drift, or subjective statistics need recomputation. Correct the Google Sheets or
+Google Docs source itself when it contains a wrong value; parsers should validate
+and preserve that value rather than silently repairing it.
 
 ## Getting Started
 

@@ -1,11 +1,27 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { MeditationData, MeditationDay, MeditationYearData } from "@/lib/meditation/types";
 import "./meditation.css";
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function subscribeToday() {
+  return () => {};
+}
+
+function getClientTodayIso() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getServerTodayIso() {
+  return "";
+}
 
 function formatMinutes(minutes: number): string {
   const rounded = Number.isInteger(minutes) ? minutes : Number(minutes.toFixed(1));
@@ -24,6 +40,8 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
   const [trendMode, setTrendMode] = useState<"daily" | "7-day" | "30-day">("7-day");
   const [weekdayMode, setWeekdayMode] = useState<"Minutes" | "Active days">("Minutes");
   const [selectedDay, setSelectedDay] = useState<MeditationDay | null>(null);
+  const [copyMessage, setCopyMessage] = useState("");
+  const todayIso = useSyncExternalStore(subscribeToday, getClientTodayIso, getServerTodayIso);
 
   const latest = year?.sessions.reduce<MeditationYearData["sessions"][number] | null>(
     (latestSession, session) =>
@@ -63,23 +81,34 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
       <div className="meditation-shell meditation-empty">
         <p className="meditation-kicker">Meditation</p>
         <h1>No practice found yet</h1>
-        <p>Add a valid `Date`, `Duration`, and start-time row to the configured workbook.</p>
+        <p>Add a valid date, duration, and start time to begin the practice history.</p>
       </div>
     );
   }
 
   const yearDays = year.days.filter((day) => Number(day.date.slice(5, 7)) === selectedMonth);
   const monthLabel = MONTH_NAMES[selectedMonth - 1];
-  const todayIso = new Date().toISOString().slice(0, 10);
   const heroDay = year.days.find((day) => day.date === todayIso)
     ?? (latest ? year.days.find((day) => day.date === latest.date) : null);
   const latestDate = latest?.date;
   const daysSinceLatest = latestDate
-    ? Math.floor((Date.parse(`${todayIso}T00:00:00Z`) - Date.parse(`${latestDate}T00:00:00Z`)) / 86_400_000)
+    ? todayIso
+      ? Math.floor((Date.parse(`${todayIso}T00:00:00Z`) - Date.parse(`${latestDate}T00:00:00Z`)) / 86_400_000)
+      : null
     : null;
   const copySummary = async () => {
     const text = `${year.year} meditation: ${year.summary.totalSessions} sessions, ${formatMinutes(year.summary.totalMinutes)}, ${year.summary.activeDays} active days, ${year.summary.longestStreak}-day longest streak.`;
-    await navigator.clipboard?.writeText(text);
+    if (!navigator.clipboard) {
+      setCopyMessage("Copy is unavailable in this browser.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyMessage("Summary copied.");
+    } catch {
+      setCopyMessage("Could not copy the summary. Select and copy it manually.");
+    }
   };
 
   const changeMonth = (offset: number) => {
@@ -110,6 +139,7 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
             Motion: {motion}
           </button>
           <button type="button" className="copy-button" onClick={copySummary}>Copy summary</button>
+          <span className="sr-only" aria-live="polite">{copyMessage}</span>
         </div>
       </header>
 
@@ -243,28 +273,19 @@ export function MeditationDashboard({ data }: { data: MeditationData }) {
               <h2 id="constellation-title">Time of day</h2>
             </div>
           </div>
-          <div className="constellation">
-            {year.timeOfDay.map((bucket, index) => (
+          <div className="constellation constellation-list">
+            {year.timeOfDay.map((bucket) => (
               <button
                 type="button"
                 key={bucket.name}
-                className={`constellation-node constellation-${index + 1}`}
-                style={{ "--constellation-size": String(72 + Math.min(60, bucket.sessionCount * 0.7)) } as React.CSSProperties}
+                className="constellation-node"
                 onClick={() => setSelectedDay(bucket.sessionCount ? year.days.find((day) => day.sessions.some((session) => session.timeOfDay === bucket.name)) ?? null : null)}
                 aria-label={`${bucket.name}: ${bucket.sessionCount} sessions, ${formatMinutes(bucket.totalMinutes)}, ${bucket.share.toFixed(0)} percent of sessions`}
               >
                 <span>{bucket.name}</span>
                 <strong>{bucket.sessionCount}</strong>
+                <small>{formatMinutes(bucket.totalMinutes)} · {bucket.share.toFixed(0)}% of sessions</small>
               </button>
-            ))}
-          </div>
-          <div className="constellation-table">
-            {year.timeOfDay.map((bucket) => (
-              <div key={bucket.name}>
-                <span>{bucket.name}</span>
-                <strong>{formatMinutes(bucket.totalMinutes)}</strong>
-                <small>{bucket.share.toFixed(0)}% of sessions</small>
-              </div>
             ))}
           </div>
         </section>

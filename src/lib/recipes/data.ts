@@ -52,7 +52,7 @@ async function fetchRecipes() {
 
 export async function loadRecipesLibrary() {
   const documentId = getRecipesDocumentId();
-  const cached = unstable_cache(fetchRecipes, ["google-doc-recipes", documentId], {
+  const cached = unstable_cache(fetchRecipes, ["google-doc-recipes-v2", documentId], {
     revalidate: recipesSource.revalidateSeconds,
     tags: ["recipes", "google-docs"],
   });

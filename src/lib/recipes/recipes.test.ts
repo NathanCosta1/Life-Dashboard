@@ -21,6 +21,28 @@ const documentBlocks: RecipeBlock[] = [
 ];
 
 describe("parseRecipeDocument", () => {
+  it("does not treat emoji marker legends as meal ideas", () => {
+    const library = parseRecipeDocument("Recipes", [
+      { style: "NORMAL_TEXT", text: "⏳ = <~10 mins total" },
+      { style: "NORMAL_TEXT", text: "❤️ = Maddy Favorite" },
+      { style: "NORMAL_TEXT", text: "💼 = Bring to work" },
+      { style: "HEADING_1", text: "Main" },
+      { style: "NORMAL_TEXT", text: "Chicken" },
+    ]);
+
+    expect(library.ideas.map((idea) => idea.name)).toEqual(["Chicken"]);
+    expect(library.counts.Main).toBe(1);
+  });
+
+  it("recognizes the self-breaded chicken source section", () => {
+    const library = parseRecipeDocument("Recipes", [
+      { style: "HEADING_1", text: "Main" },
+      { style: "NORMAL_TEXT", text: "Self-Breaded Chicken" },
+      { style: "NORMAL_TEXT", text: "Chicken dinner" },
+    ]);
+    expect(library.ideas.find((idea) => idea.name === "Chicken dinner")?.section).toBe("Self-Breaded Chicken");
+  });
+
   it("extracts markers and categories", () => {
     const library = parseRecipeDocument("Recipes / What to Eat?", documentBlocks);
     expect(library.ideas.find((idea) => idea.name === "Pizza Bagel/Tortilla/English Muffin")).toMatchObject({
