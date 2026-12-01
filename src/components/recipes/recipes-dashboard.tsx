@@ -61,8 +61,8 @@ export function RecipesDashboard({ data }: { data: RecipeLibrary }) {
           <Link className="recipes-back-link" href="/" aria-label="Back to Life Dashboard">
             <span aria-hidden="true">←</span> Life Dashboard
           </Link>
-          <p className="recipes-kicker">Recipe index</p>
-          <h1>Recipes &amp; meal ideas</h1>
+          <p className="recipes-kicker">Meal idea index</p>
+          <h1>Meal Ideas</h1>
         </div>
         <div className="recipes-picker" aria-live="polite">
           <p>{picked ? "Tonight's pick" : `${filtered.length} matching ideas`}</p>

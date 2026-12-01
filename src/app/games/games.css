@@ -268,7 +268,7 @@
 .games-random-card h2 { margin:7px 0;font-family:Impact,sans-serif;font-size:clamp(42px,6vw,68px);font-weight:400;line-height:.88;text-transform:uppercase; }
 .games-random-card strong { font-size:28px;text-align:right; }
 
-.goi-experiment { width:min(1180px,100%);margin:0 auto;color:#171713; }
+.goi-experiment { width:min(1180px,100%);margin:0 auto;color:#edf7ff; }
 .goi-nav { display:flex;justify-content:space-between;align-items:center;margin-bottom:18px; }
 .goi-nav > span { color:#8ea1b1;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase; }
 .goi-header { display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:20px;align-items:end;border-top:4px solid #e4bd3f;border-bottom:1px solid rgba(98,213,255,.18);padding:18px 0; }

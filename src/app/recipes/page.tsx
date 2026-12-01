@@ -4,7 +4,7 @@ import { loadRecipesLibrary } from "@/lib/recipes/data";
 import "./recipes.css";
 
 export const metadata: Metadata = {
-  title: "Recipes & Meal Ideas | Life Dashboard",
+  title: "Meal Ideas | Life Dashboard",
   description: "Search and browse meal ideas, quick options, favorites, and work lunches.",
 };
 

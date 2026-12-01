@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 const navigation = [
   { label: "Dashboard", href: "/" },
   { label: "Finance", href: "/finance" },
+  { label: "Trips", href: "/trips" },
   { label: "Music", href: "/music" },
   { label: "Games", href: "/games" },
   { label: "Books", href: "/books" },
@@ -15,6 +16,7 @@ const navigation = [
   { label: "Recipes", href: "/recipes" },
   { label: "Hikes", href: "/hikes" },
   { label: "Meditation", href: "/meditation" },
+  { label: "Maddy", href: "/maddy" },
   { label: "MISC", href: "/misc" },
 ];
 

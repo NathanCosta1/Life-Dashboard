@@ -162,5 +162,5 @@ export function parseRecipeDocument(title: string | null, blocks: readonly Recip
     Desserts: ideas.filter((idea) => idea.category === "Desserts").length,
   };
 
-  return { title: title?.trim() || "Recipes & meal ideas", ideas, counts, issues };
+  return { title: title?.trim() || "Meal Ideas", ideas, counts, issues };
 }

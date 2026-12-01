@@ -69,7 +69,7 @@ describe("parseRecipeDocument", () => {
       { style: "NORMAL_TEXT", text: "   " },
       { style: "NORMAL_TEXT", text: "" },
     ]);
-    expect(library.title).toBe("Recipes & meal ideas");
+    expect(library.title).toBe("Meal Ideas");
     expect(library.ideas).toEqual([]);
     expect(library.counts.Main).toBe(0);
   });

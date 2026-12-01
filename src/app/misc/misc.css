@@ -74,8 +74,7 @@
 
 .misc-subpages {
   display: grid;
-  grid-template-columns: minmax(260px, 340px);
-  justify-content: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 24px;
 }
@@ -94,15 +93,42 @@
 
 .misc-subpage-secret {
   position: absolute;
-  top: 24px;
+  top: 34px;
   right: clamp(20px, 4vw, 56px);
-  min-height: 44px;
+  z-index: 1;
+  min-height: 28px;
   display: flex;
   align-items: center;
-  border: 0;
-  padding: 0;
   color: #6f3328;
+  border: 0;
+  padding: 4px 7px;
   background: transparent;
+  opacity: .7;
+}
+
+.misc-subpage-secret > span,
+.misc-subpage-secret > div p,
+.misc-subpage-secret > strong {
+  display: none;
+}
+
+.misc-subpage-secret h2 {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-decoration: underline;
+  text-transform: uppercase;
+}
+
+.misc-subpage-secret:hover,
+.misc-subpage-secret:focus-visible {
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+  outline: 1px solid rgba(111, 51, 40, .35);
+  outline-offset: 3px;
+  opacity: 1;
 }
 
 .misc-subpage-secret > span,
@@ -152,6 +178,31 @@
   text-transform: uppercase;
 }
 
+.misc-subpage-tv {
+  color: #f8ecd2;
+  border-color: #9a5f42;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 38px),
+    #6f3f32;
+}
+.misc-subpage-tv h2 { font-size: clamp(38px, 4vw, 54px); }
+.misc-subpage-skills {
+  min-height: 190px;
+  color: #162b26;
+  border: 3px solid #162b26;
+  background:
+    linear-gradient(90deg, rgba(22,43,38,.08) 1px, transparent 1px),
+    #d4dfca;
+  background-size: 26px 26px, auto;
+}
+.misc-subpage-skills h2 { font-family: var(--font-geist-mono), monospace; font-size: clamp(34px, 4vw, 48px); }
+.misc-subpage-tech {
+  min-height: 190px;
+  color: #dcecff;
+  border-radius: 999px 999px 24px 24px;
+  background: linear-gradient(145deg, #1d3551, #0c1724);
+}
+
 .misc-subpage:hover,
 .misc-subpage:focus-visible {
   transform: translate(-3px, -3px);
@@ -195,6 +246,9 @@
   font-size: 26px;
 }
 
+@media (max-width: 980px) {
+  .misc-subpages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
   .misc-subpage-secret {
     top: 18px;
@@ -712,3 +766,16 @@
   .screen-time-columns { grid-template-columns: 1fr; }
   .screen-time-week-ledger article { grid-template-columns: 1fr 88px 88px; }
 }
+
+/* TV / Skills / Tech nested MISC routes */
+.tv-page,.skills-page,.tech-page{width:min(1180px,100%);margin:0 auto;padding:28px clamp(20px,4vw,56px) 72px}
+.tv-back,.skills-back,.tech-back{display:inline-flex;align-items:center;min-height:44px;border:1px solid currentColor;padding:8px 12px;color:inherit;font:900 10px var(--font-geist-mono);letter-spacing:.1em;text-decoration:none;text-transform:uppercase}
+.tv-header,.skills-header,.tech-header{min-height:210px;display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:end;border-bottom:4px solid currentColor;margin-top:18px;padding-bottom:16px}
+.tv-header p,.skills-header p,.tech-header p,.tv-shelf>header p,.skills-progress>header p,.skills-timeline>header p,.tech-category>header p,.tech-wishlist>header p{margin:0;font:900 9px var(--font-geist-mono);letter-spacing:.14em;text-transform:uppercase}
+.tv-header h1,.skills-header h1,.tech-header h1{margin:8px 0 0;font-family:Impact,Georgia,serif;font-size:clamp(72px,11vw,130px);font-weight:400;line-height:.78;letter-spacing:-.04em;text-transform:uppercase}
+.tv-screen,.tech-device{aspect-ratio:1;display:flex;flex-direction:column;justify-content:end;border:3px solid currentColor;border-radius:12px;padding:12px;text-align:right}
+.tv-screen strong,.tech-device strong{font-family:Georgia,serif;font-size:54px}.tv-screen small,.tech-device small{font:900 8px var(--font-geist-mono);text-transform:uppercase}
+.tv-shelf-header,.tech-stats,.skills-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.tv-shelf-header article,.tech-stats article,.skills-stats article{min-height:86px;display:flex;flex-direction:column;justify-content:end;border:1px solid currentColor;padding:10px}.tv-shelf-header span,.tech-stats span,.skills-stats span{font:900 8px var(--font-geist-mono);text-transform:uppercase}.tv-shelf-header strong,.tech-stats strong,.skills-stats strong{margin-top:8px;font-family:Georgia,serif;font-size:28px}.tech-stats article,.skills-stats article{background:rgba(255,255,255,.45)}.tv-shelf,.skills-timeline,.skills-progress,.tech-category,.tech-wishlist{margin-top:28px}.tv-shelf>header,.skills-timeline>header,.skills-progress>header,.tech-category>header,.tech-wishlist>header{display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid currentColor;padding-bottom:7px}.tv-shelf>header span,.skills-timeline>header span,.skills-progress>header span,.tech-category>header span,.tech-wishlist>header span{font:800 8px var(--font-geist-mono);text-transform:uppercase}.tv-shelf>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tv-shelf>div article{min-height:150px;border:1px solid rgba(36,37,33,.25);padding:14px;background:rgba(255,255,255,.5)}.tv-shelf>div article>div:first-child{display:flex;justify-content:space-between;gap:8px}.tv-shelf>div article strong{font-family:Georgia,serif;font-size:20px}.tv-favorite{align-self:start;border:1px solid currentColor;border-radius:999px;padding:4px 7px;font:900 8px var(--font-geist-mono);text-transform:uppercase}.tv-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.tv-badges span{border:1px solid rgba(36,37,33,.22);padding:4px 6px;font-size:9px}.tv-shelf>div article p{margin:12px 0 0;font-size:11px;color:#6d7068}
+.skills-page{color:#26352f;background:radial-gradient(circle at 82% 12%,rgba(183,205,120,.18),transparent 24rem),#edf0df}.skills-header{border-bottom-color:#26352f}.skills-seal{aspect-ratio:1;display:grid;place-content:center;border:3px solid #26352f;border-radius:50%;text-align:center;background:#cdd9a8;transform:rotate(-4deg)}.skills-seal strong{font-family:Georgia,serif;font-size:58px}.skills-seal span{font:900 8px var(--font-geist-mono);text-transform:uppercase}.skills-progress>div{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.skills-progress article{display:grid;grid-template-columns:50px 1fr;border:1px solid #26352f;padding:12px;background:rgba(255,255,255,.4)}.skills-progress article>span{font:900 9px var(--font-geist-mono)}.skills-progress h2{margin:0;font-family:Georgia,serif;font-size:24px}.skills-progress p{margin:7px 0 0;font-size:11px}.skills-stats{grid-template-columns:repeat(2,1fr)}.skills-stats strong{font-size:20px}.skills-timeline ol{margin:12px 0 0;padding:0 0 0 18px;border-left:2px solid #26352f;list-style:none}.skills-timeline li{position:relative;display:grid;grid-template-columns:18px 1fr;margin:0 0 10px}.skills-node{position:absolute;left:-25px;width:12px;height:12px;border:2px solid #26352f;border-radius:50%;background:#edf0df}.skills-timeline li>div{border:1px solid rgba(38,53,47,.22);padding:12px;background:rgba(255,255,255,.38)}.skills-timeline h2{margin:0;font-family:Georgia,serif;font-size:22px}.skills-timeline dl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}.skills-timeline dl div{border-top:1px dotted #26352f;padding-top:5px}.skills-timeline dt{font:900 8px var(--font-geist-mono);text-transform:uppercase}.skills-timeline dd{margin:4px 0 0;font-size:11px}
+.tech-page{color:#dce9f4;background:radial-gradient(circle at 82% 8%,rgba(92,143,184,.22),transparent 26rem),#101923}.tech-header{border-bottom-color:#dce9f4}.tech-device{border-radius:999px 999px 18px 18px;background:linear-gradient(145deg,#314c62,#162432)}.tech-stats{grid-template-columns:repeat(3,1fr)}.tech-stats article{border-color:rgba(220,233,244,.28);background:#172635}.tech-category>div{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.tech-card{display:grid;grid-template-columns:92px 1fr;gap:12px;border:1px solid rgba(220,233,244,.18);padding:12px;background:rgba(220,233,244,.045)}.tech-card-screen{aspect-ratio:1;display:grid;place-content:center;border:1px solid rgba(220,233,244,.22);border-radius:14px;background:linear-gradient(145deg,#31516b,#0c1620)}.tech-card-screen span{font:900 16px var(--font-geist-mono)}.tech-card h2{margin:0;font-family:Georgia,serif;font-size:21px}.tech-card p{margin:6px 0 0;font-size:11px}.tech-card strong{display:block;margin-top:8px;font-size:18px}.tech-card details{margin-top:8px}.tech-card summary{cursor:pointer;font:900 8px var(--font-geist-mono);text-transform:uppercase}.tech-card .tech-notes{white-space:pre-wrap;color:#aec1d1}.tech-wishlist>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tech-wishlist article{min-height:140px;border:1px dashed rgba(220,233,244,.28);padding:14px}.tech-wishlist article span{font:900 8px var(--font-geist-mono);text-transform:uppercase}.tech-wishlist h2{margin:10px 0 0;font-family:Georgia,serif}.tech-wishlist p{font-size:11px}.tech-footer{margin-top:24px;border-top:1px solid rgba(220,233,244,.18);padding-top:10px;font:900 8px var(--font-geist-mono);text-transform:uppercase}
+@media(max-width:780px){.tv-header,.skills-header,.tech-header{grid-template-columns:1fr}.tv-screen,.skills-seal,.tech-device{width:150px;margin-top:12px}.tv-shelf-header,.tech-stats,.skills-stats{grid-template-columns:repeat(2,1fr)}.tv-shelf>div,.tech-category>div,.tech-wishlist>div{grid-template-columns:1fr}.skills-progress>div{grid-template-columns:1fr}.skills-timeline dl{grid-template-columns:1fr}}

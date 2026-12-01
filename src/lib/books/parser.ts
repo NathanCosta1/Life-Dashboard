@@ -56,6 +56,8 @@ export function parseBooksLibrary(rows: readonly (readonly string[])[]): BookLib
       books: [],
       read: [],
       toRead: [],
+      awaitingReview: [],
+      currentlyReading: [],
       ratingBands: [],
       readByYear: {},
       authorCounts: [],
@@ -142,7 +144,20 @@ export function parseBooksLibrary(rows: readonly (readonly string[])[]): BookLib
       rating,
       publisher: String(row[columns.publisher] ?? "").trim() || null,
       binding: String(row[columns.binding] ?? "").trim() || null,
-      pageCount: parseInteger(String(row[columns.pages] ?? "")),
+      pageCount: (() => {
+        const parsed = parseInteger(String(row[columns.pages] ?? ""));
+        if (parsed !== null && parsed <= 2) {
+          issues.push({
+            source: "books",
+            tab: booksSource.tab,
+            rowNumber: index + 1,
+            field: "Number of Pages",
+            message: `Page count "${parsed}" is implausible and is being left unknown.`,
+          });
+          return null;
+        }
+        return parsed;
+      })(),
       publicationYear: parseInteger(String(row[columns.publicationYear] ?? "")),
       originalPublicationYear: parseInteger(String(row[columns.originalPublicationYear] ?? "")),
       dateRead: parseDate(String(row[columns.dateRead] ?? "")),
@@ -158,6 +173,10 @@ export function parseBooksLibrary(rows: readonly (readonly string[])[]): BookLib
 
   const read = books.filter((book) => book.exclusiveShelf === "read");
   const toRead = books.filter((book) => book.exclusiveShelf === "to-read");
+  const awaitingReview = books.filter((book) =>
+    book.exclusiveShelf === "currently-reading" || book.exclusiveShelf === "did-not-finish",
+  );
+  const currentlyReading = books.filter((book) => book.exclusiveShelf === "currently-reading");
   const ratingDistribution = new Map<string, number>();
   for (const book of books) {
     const label = book.rating === null ? "unrated" : String(book.rating);
@@ -187,6 +206,8 @@ export function parseBooksLibrary(rows: readonly (readonly string[])[]): BookLib
     books,
     read,
     toRead,
+    awaitingReview,
+    currentlyReading,
     ratingBands,
     readByYear,
     authorCounts: [...authorCounts.entries()]

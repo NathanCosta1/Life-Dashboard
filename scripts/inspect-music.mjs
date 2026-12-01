@@ -26,7 +26,7 @@ const metadata = await sheets.spreadsheets.get({
 });
 
 const headerTerms = /\b(album|artist|song|track|title|rank|position|year|release|url|link|artwork|isrc)\b/i;
-const relevantPlaylistName = /Albums:\s*To listen|\b(?:19|20)\d{2}\b.*(?:year|everything|top ?100|replay)|(?:year|everything|top ?100|replay).*\b(?:19|20)\d{2}\b/i;
+const relevantPlaylistName = /.*/i;
 const tabs = await Promise.all(
   (metadata.data.sheets ?? []).map(async ({ properties }) => {
     if (!properties?.title) {

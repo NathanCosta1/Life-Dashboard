@@ -27,6 +27,7 @@ export default function Home() {
         <CurrentDate />
       </header>
 
+
       <section className="dashboard-modules" aria-label="Life dashboard modules">
         {modules.map((module, index) => (
           <Link
