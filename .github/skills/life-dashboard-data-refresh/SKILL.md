@@ -41,7 +41,7 @@ or its source contract materially changes. At minimum, record:
 |---|---|---|
 | Finance | Multiple `GOOGLE_SHEET_ID_*` finance sheets | `npm run inspect:finance` |
 | Music | `GOOGLE_SHEET_ID_MUSIC` | `npm run inspect:music` |
-| Maddy / Song of the Year | `GOOGLE_DOC_ID_MF_SONG_OF_YEAR`; artwork metadata from iTunes Search API | None |
+| Maddy / Song of the Year | `GOOGLE_DOC_ID_MF_SONG_OF_YEAR`; artwork metadata from iTunes Search, MusicBrainz, and Cover Art Archive | None |
 | Meditation | `GOOGLE_SHEET_ID_MEDITATION` | `npm run inspect:meditation` |
 | Games | `GOOGLE_SHEET_ID_GAMES` | `npm run inspect:games` |
 | Games / Random / GOI Experiment | `GOOGLE_SHEET_ID_GAMES_GOI` | `npm run inspect:games-goi` |
