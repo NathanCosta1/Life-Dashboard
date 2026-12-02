@@ -9,7 +9,12 @@ import {
   getMusicLibraryRange,
   parseMusicLibrary,
 } from "./index";
-import { fetchAlbumArtwork, getHighResolutionArtworkUrl } from "./itunes";
+import {
+  fetchAlbumArtwork,
+  fetchSongArtwork,
+  findSongArtworkUrl,
+  getHighResolutionArtworkUrl,
+} from "./itunes";
 import { AlbumCoverImage } from "@/components/music/album-picker";
 
 const execFileAsync = promisify(execFile);
@@ -300,4 +305,104 @@ describe("fetchAlbumArtwork", () => {
     },
     15_000,
   );
+});
+
+describe("fetchSongArtwork", () => {
+  const artworkUrl = "https://is1-ssl.mzstatic.com/image/thumb/Music123/600x600bb.jpg";
+
+  it("matches the exact title and artist in either source-line order", () => {
+    const result = {
+      trackName: "A Saved Song",
+      artistName: "A Saved Artist",
+      artworkUrl100: "https://is1-ssl.mzstatic.com/image/thumb/Music123/100x100bb.jpg",
+    };
+
+    expect(findSongArtworkUrl("A Saved Song - A Saved Artist", [result])).toBe(artworkUrl);
+    expect(findSongArtworkUrl("A Saved Artist - A Saved Song", [result])).toBe(artworkUrl);
+    expect(findSongArtworkUrl("A Saved Song - Another Artist", [result])).toBeNull();
+  });
+
+  it("queries iTunes for songs and returns the matching high-resolution artwork", async () => {
+    const mockFetch = async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      expect(url.hostname).toBe("itunes.apple.com");
+      expect(url.searchParams.get("entity")).toBe("song");
+      expect(url.searchParams.get("term")).toBe("A Saved Song - A Saved Artist");
+      return {
+        ok: true,
+        json: async () => ({
+          results: [{
+            trackName: "A Saved Song",
+            artistName: "A Saved Artist",
+            artworkUrl100: "https://is1-ssl.mzstatic.com/image/thumb/Music123/100x100bb.jpg",
+          }],
+        }),
+      } as Response;
+    };
+
+    await expect(
+      fetchSongArtwork("A Saved Song - A Saved Artist", mockFetch as typeof fetch),
+    ).resolves.toBe(artworkUrl);
+  });
+
+  it("returns null for no exact match and surfaces upstream failures", async () => {
+    const noMatch = async (input: string | URL | Request) => {
+      if (String(input).includes("itunes.apple.com")) {
+        return {
+          ok: true,
+          json: async () => ({
+            results: [{
+              trackName: "Different Song",
+              artistName: "Different Artist",
+              artworkUrl100: artworkUrl,
+            }],
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ recordings: [] }),
+      } as Response;
+    };
+    const failedRequest = async () => ({ ok: false, status: 503 }) as Response;
+
+    await expect(
+      fetchSongArtwork("A Saved Song - A Saved Artist", noMatch as typeof fetch),
+    ).resolves.toBeNull();
+    await expect(
+      fetchSongArtwork("A Saved Song - A Saved Artist", failedRequest as typeof fetch),
+    ).rejects.toThrow("iTunes song artwork lookup failed (503).");
+  });
+
+  it("falls back to an exact MusicBrainz recording with verified release artwork", async () => {
+    let requestCount = 0;
+    const mockFetch = async (input: string | URL | Request) => {
+      requestCount += 1;
+      const url = String(input);
+      if (url.includes("itunes.apple.com")) {
+        return {
+          ok: true,
+          json: async () => ({ results: [] }),
+        } as Response;
+      }
+      if (url.includes("musicbrainz.org")) {
+        return {
+          ok: true,
+          json: async () => ({
+            recordings: [{
+              title: "Night Shift",
+              "artist-credit": [{ name: "Lucy Dacus" }],
+              releases: [{ id: "release-id" }],
+            }],
+          }),
+        } as Response;
+      }
+      return { ok: true } as Response;
+    };
+
+    await expect(
+      fetchSongArtwork("Night Shift - Lucy Dacus", mockFetch as typeof fetch),
+    ).resolves.toBe("https://coverartarchive.org/release/release-id/front-500");
+    expect(requestCount).toBe(3);
+  });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseQuotesSheet } from "./parser";
-import { chooseRandomQuoteIndex } from "./picker";
+import { chooseRandomQuoteIndex, getQuoteWheelTargetRotation } from "./picker";
 
 const headers = [["Quote", "Found Where", "Explanation", "Notes"]];
 
@@ -73,5 +73,28 @@ describe("chooseRandomQuoteIndex", () => {
   it("rejects invalid counts and random values", () => {
     expect(() => chooseRandomQuoteIndex(-1, 0.5)).toThrow(RangeError);
     expect(() => chooseRandomQuoteIndex(2, 1)).toThrow(RangeError);
+  });
+});
+
+describe("getQuoteWheelTargetRotation", () => {
+  it("brings every selected slice center to the pointer after a full spin", () => {
+    const count = 7;
+    const currentRotation = 917;
+    const slice = 360 / count;
+
+    for (let index = 0; index < count; index += 1) {
+      const target = getQuoteWheelTargetRotation(index, count, currentRotation);
+      const selectedCenter = (index + 0.5) * slice;
+      const pointerPosition = ((selectedCenter + target) % 360 + 360) % 360;
+
+      expect(pointerPosition).toBeCloseTo(0);
+      expect(target).toBeGreaterThanOrEqual(currentRotation + 5 * 360);
+    }
+  });
+
+  it("rejects indices outside the wheel and non-finite rotations", () => {
+    expect(() => getQuoteWheelTargetRotation(-1, 3, 0)).toThrow(RangeError);
+    expect(() => getQuoteWheelTargetRotation(3, 3, 0)).toThrow(RangeError);
+    expect(() => getQuoteWheelTargetRotation(0, 3, Number.NaN)).toThrow(RangeError);
   });
 });

@@ -11,3 +11,25 @@ export function chooseRandomQuoteIndex(
   if (quoteCount === 0) return null;
   return Math.floor(randomValue * quoteCount);
 }
+
+export function getQuoteWheelTargetRotation(
+  index: number,
+  quoteCount: number,
+  currentRotation: number,
+): number {
+  if (!Number.isInteger(quoteCount) || quoteCount <= 0) {
+    throw new RangeError("Quote count must be a positive integer.");
+  }
+  if (!Number.isInteger(index) || index < 0 || index >= quoteCount) {
+    throw new RangeError("Quote index must identify an entry in the wheel.");
+  }
+  if (!Number.isFinite(currentRotation)) {
+    throw new RangeError("Current rotation must be a finite number.");
+  }
+
+  const slice = 360 / quoteCount;
+  const selectedCenter = (index + 0.5) * slice;
+  const currentPosition = ((selectedCenter + currentRotation) % 360 + 360) % 360;
+  const alignment = (360 - currentPosition) % 360;
+  return currentRotation + 5 * 360 + alignment;
+}

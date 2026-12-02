@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chooseRandomQuoteIndex } from "@/lib/misc/quotes/picker";
+import {
+  chooseRandomQuoteIndex,
+  getQuoteWheelTargetRotation,
+} from "@/lib/misc/quotes/picker";
 import type { QuoteEntry, QuoteIssue } from "@/lib/misc/quotes/types";
 
 const wheelColors = ["#d2ad68", "#477478", "#29445c", "#a85d43"];
@@ -19,14 +22,6 @@ function createWheelGradient(count: number): string {
   });
 
   return `conic-gradient(from 0deg, ${segments.join(", ")})`;
-}
-
-function getTargetRotation(index: number, count: number, currentRotation: number): number {
-  const slice = 360 / count;
-  const selectedCenter = (index + 0.5) * slice;
-  const currentPosition = (selectedCenter + currentRotation) % 360;
-  const alignment = (360 - currentPosition) % 360;
-  return currentRotation + 5 * 360 + alignment;
 }
 
 export function QuotesWheel({
@@ -62,7 +57,11 @@ export function QuotesWheel({
     const quote = quotes[index];
     if (!quote) return;
 
-    const targetRotation = getTargetRotation(index, quotes.length, rotationRef.current);
+    const targetRotation = getQuoteWheelTargetRotation(
+      index,
+      quotes.length,
+      rotationRef.current,
+    );
     setSelectedQuote(null);
     setIsSpinning(true);
     setAnnouncement("The quote wheel is turning.");
@@ -117,44 +116,45 @@ export function QuotesWheel({
               aria-hidden="true"
             />
             <span className="quotes-wheel-pointer" aria-hidden="true" />
-            <div className="quotes-wheel-hub" aria-hidden="true">
+            <button
+              type="button"
+              className="quotes-wheel-hub"
+              data-testid="quotes-wheel-center"
+              aria-label={isSpinning ? "Quote wheel is spinning" : "Spin the quote wheel"}
+              aria-describedby="quotes-wheel-instruction"
+              onClick={spin}
+              disabled={isSpinning || quotes.length === 0}
+            >
               <span>FIELD</span>
-              <strong>NOTES</strong>
+              <strong>{isSpinning ? "TURNING" : quotes.length > 0 ? "NOTES" : "EMPTY"}</strong>
               <i />
-            </div>
+              <small>{isSpinning ? "WAIT" : quotes.length > 0 ? "TAP TO DRAW" : "NO ENTRIES"}</small>
+            </button>
           </div>
         </div>
 
-        <div className="quotes-wheel-controls">
+        <div className="quotes-wheel-readout">
           <div className="quotes-entry-count">
             <span>Entries in rotation</span>
             <strong>{quotes.length.toString().padStart(2, "0")}</strong>
           </div>
-          <button
-            type="button"
-            className="quotes-spin-button"
-            onClick={spin}
-            disabled={isSpinning || quotes.length === 0}
-          >
-            <span className="quotes-button-mark" aria-hidden="true">↻</span>
-            {isSpinning ? "Turning the wheel..." : "Spin for a quote"}
-          </button>
+          <p id="quotes-wheel-instruction">
+            Tap the center of the dial to draw one saved quote.
+          </p>
         </div>
-        <p className="quotes-wheel-caption">
-          Each saved quote row gets one equal slice. Nothing is removed after a draw.
-        </p>
+        <p className="quotes-wheel-caption">Each saved row gets one equal slice. A draw never removes it.</p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {announcement}
         </p>
       </section>
 
-      <section className="quotes-paper">
-        <div className="quotes-paper-head">
-          <span>{selectedQuote ? "THE DRAW" : "THE QUOTE ARCHIVE"}</span>
-          <span>{selectedQuote ? "Selected" : `${quotes.length} saved rows`}</span>
+      <section className="quotes-reader">
+        <div className="quotes-reader-head">
+          <span>{selectedQuote ? "THE DRAW" : "SOUNDING CHAMBER"}</span>
+          <span>{selectedQuote ? "Selected line" : "Quotes / archive"}</span>
         </div>
         {selectedQuote ? (
-          <div className="quotes-paper-content">
+          <div className="quotes-reader-content">
             <span className="quotes-open-mark" aria-hidden="true">“</span>
             <blockquote>{selectedQuote.text}</blockquote>
             {selectedQuote.foundWhere && (
@@ -177,18 +177,21 @@ export function QuotesWheel({
             )}
           </div>
         ) : quotes.length > 0 ? (
-          <div className="quotes-paper-empty">
-            <span className="quotes-open-mark" aria-hidden="true">“</span>
-            <p>Spin the dial to open one saved line.</p>
-            <span>Quote text and any source notes stay together.</span>
+          <div className="quotes-reader-empty">
+            <div className="quotes-reader-orbit" aria-hidden="true">
+              <span>{quotes.length.toString().padStart(2, "0")}</span>
+              <i />
+            </div>
+            <p>One line, brought into focus.</p>
+            <span>Use the dial to draw from the saved collection.</span>
           </div>
         ) : (
-          <div className="quotes-paper-empty">
+          <div className="quotes-reader-empty">
             <p>No quote rows are ready to draw.</p>
             <span>Add quote text to the source sheet, then refresh this page.</span>
           </div>
         )}
-        <div className="quotes-paper-foot">
+        <div className="quotes-reader-foot">
           <span>PERSONAL COLLECTION</span>
           <span aria-hidden="true">✳</span>
         </div>
