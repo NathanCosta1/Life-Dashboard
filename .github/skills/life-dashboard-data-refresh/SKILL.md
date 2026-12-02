@@ -41,6 +41,7 @@ or its source contract materially changes. At minimum, record:
 |---|---|---|
 | Finance | Multiple `GOOGLE_SHEET_ID_*` finance sheets | `npm run inspect:finance` |
 | Music | `GOOGLE_SHEET_ID_MUSIC` | `npm run inspect:music` |
+| Maddy / Song of the Year | `GOOGLE_DOC_ID_MF_SONG_OF_YEAR`; artwork metadata from iTunes Search, MusicBrainz, and Cover Art Archive | None |
 | Meditation | `GOOGLE_SHEET_ID_MEDITATION` | `npm run inspect:meditation` |
 | Games | `GOOGLE_SHEET_ID_GAMES` | `npm run inspect:games` |
 | Games / Random / GOI Experiment | `GOOGLE_SHEET_ID_GAMES_GOI` | `npm run inspect:games-goi` |
@@ -49,11 +50,44 @@ or its source contract materially changes. At minimum, record:
 | Games / Cornhole | `GOOGLE_SHEET_ID_CORNHOLE` | `npm run inspect:cornhole` |
 | MISC / Screen Time | `GOOGLE_SHEET_ID_SCREEN_TIME` | `npm run inspect:screen-time` |
 | MISC / Movies | `GOOGLE_SHEET_ID_MOVIES` | `npm run inspect:movies` |
+| MISC / Quotes | `GOOGLE_SHEET_ID_QUOTES` | `npm run inspect:quotes` |
 | Books | `GOOGLE_SHEET_ID_BOOKS` | `npm run inspect:books` |
 | Jobs | `GOOGLE_SHEET_ID_JOBS` | `npm run inspect:jobs` |
 | Secret | `GOOGLE_SHEET_ID_SECRET_SHEET` | `npm run inspect:secret` |
 | Recipes | `GOOGLE_DOC_ID_RECIPES` | `npm run inspect:recipes` |
 | Hikes | `GOOGLE_DOC_ID_HIKING` | `npm run inspect:hikes` |
+
+### Quotes
+
+- Source: `GOOGLE_SHEET_ID_QUOTES`, tab `Sheet1`, columns `Quote`, `Found Where`,
+  `Explanation`, and `Notes`.
+- Inspector: `scripts/inspect-quotes.mjs` / `npm run inspect:quotes`. It reports
+  headers and row counts without printing quote text or notes.
+- Parser and loader: `src/lib/misc/quotes/parser.ts` and
+  `src/lib/misc/quotes/data.ts`; route and wheel: `src/app/misc/quotes` and
+  `src/components/misc/quotes-wheel.tsx`.
+- Reads are cached for one hour. Blank quote rows are skipped with a diagnostic;
+  repeated quote text remains a separate source entry. The draw selects uniformly
+  from nonblank quote rows, with no history or filtering. Refresh after source edits.
+
+### Maddy / Song of the Year
+
+- Source: `GOOGLE_DOC_ID_MF_SONG_OF_YEAR`; each populated line follows `year: song line`.
+- Artwork metadata: public iTunes Search API, then MusicBrainz and Cover Art
+  Archive when needed. A result is accepted only when normalized title and artist
+  match the source line in either order; no fuzzy result is substituted.
+- Parser and loader: `src/lib/maddy/data.ts`; artwork matching and lookup:
+  `src/lib/music/itunes.ts`; cached route: `src/app/api/music/artwork/route.ts`;
+  UI: `src/app/maddy/song-of-the-year/page.tsx` and
+  `src/components/maddy/song-artwork.tsx`.
+- Artwork URLs are persistently cached for 30 days and served with a matching
+  CDN cache duration. Cover images remain hosted by their catalog providers; no
+  artwork files are copied into the repository. Lookups run when the page is
+  viewed, not during the deployment build. Failed and unmatched lookups show
+  distinct placeholders.
+- No inspector is needed because the page uses the existing Maddy document
+  loader. Refresh after changing a song line; a cached artwork match expires
+  within 30 days.
 
 2. Inspect the relevant source before changing it. Run the matching inspector and review:
    - Actual headers and tab names.

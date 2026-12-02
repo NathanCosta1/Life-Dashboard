@@ -32,7 +32,7 @@ describe("parseScreenTimeLibrary", () => {
       ],
       [["WEEK", "AVG"]],
     );
-    expect(result.people[0].weeks).toHaveLength(2);
+    expect(result.people[0].weeks).toHaveLength(1);
     expect(result.people[0].weeks[0].dailyAverageHours).toBeNull();
     expect(result.people[0].weeks[0].imputed).toBe(true);
     expect(result.people[0].latestHours).toBeNull();
@@ -67,5 +67,25 @@ describe("parseScreenTimeLibrary", () => {
       [["WEEK"]],
     );
     expect(result.people[0].projectedAnnualHours).toBeCloseTo(910);
+  });
+
+  it("ignores pre-seeded weeks without a recorded daily average", () => {
+    const result = parseScreenTimeLibrary(
+      [
+        ...headers,
+        ["10/25 - 11/1", "3", "", "100", "120"],
+        ["11/1 - 11/8", "4", "", "128", "138"],
+        ["11/8 - 11/15", "5", "", "163", "157"],
+        ["11/15 - 11/22", "6", "", "205", "176"],
+        ["11/22 - 11/29", "", "", "205", "195"],
+        ["11/29 - 12/6", "", "", "205", "214"],
+        ["12/6 - 12/13", "", "", "205", "233"],
+        ["12/13 - 12/20", "", "", "205", "252"],
+      ],
+      [["WEEK"]],
+    );
+
+    expect(result.people[0].weeks).toHaveLength(4);
+    expect(result.people[0].recentFourWeekAverage).toBeCloseTo(4.5);
   });
 });

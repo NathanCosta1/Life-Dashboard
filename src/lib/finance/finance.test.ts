@@ -4,7 +4,7 @@ import { parseInvestmentTab } from "./investing";
 import { buildVacationDashboardModel } from "./vacations-model";
 import { parseVacationTab } from "./vacations";
 import { parseHousingWorkbook } from "./housing";
-import { calculateFire } from "./fire-model";
+import { buildFireDashboardModel, calculateFire } from "./fire-model";
 import { getProjectionLabelIndexes } from "./fire-model";
 import { parseBudgetTab } from "./budget";
 import {
@@ -90,7 +90,6 @@ describe("finance parsers", () => {
     const metrics = buildBudgetMetrics(buildBudgetAllocations(lines));
     expect(metrics.income).toBeCloseTo(2166.67, 1);
     expect(metrics.investing).toBeCloseTo(216.67, 1);
-    expect(metrics.savingsRate).toBeCloseTo(0.1, 2);
   });
 
   it("maps source lines into broad editable budget categories", () => {
@@ -171,14 +170,35 @@ describe("finance parsers", () => {
 
   it("separates investment starting contributions from monthly activity", () => {
     const result = parseInvestmentTab([
-      ["Month", "Roth IRA", "Fidelity", "", "Total"],
+      ["Month", "Roth IRA", "Vanguard Taxable Brokeage", "", "Total"],
       ["", "Starting Contributions", "Monthly Contributions", "Match", ""],
       ["September", "$30,000", "$1,000", "$100", "$1,100"],
     ], "2026");
 
     expect(result.data[0].startingBalances[0].amount).toBe(30000);
     expect(result.data[0].accounts.map((account) => account.amount)).toEqual([1000, 100]);
+    expect(result.data[0].accounts[0].account).toBe("Vanguard Taxable Brokerage");
     expect(result.data[0].totalMatchesAccounts).toBe(true);
+  });
+
+  it("labels the annualized FIRE contribution pace with its actual source totals", () => {
+    const investment = parseInvestmentTab([
+      ["Month", "Fidelity", "Total"],
+      ["", "Monthly Contributions", ""],
+      ["September", "$8,160.57", "$8,160.57"],
+      ["October", "$5,440.38", "$5,440.38"],
+      ["November", "$5,440.38", "$5,440.38"],
+      ["December", "$0.00", "$0.00"],
+    ], "2026");
+    const model = buildFireDashboardModel({
+      netWorth: [],
+      expenses: [],
+      investments: { months: investment.data, tabs: [], issues: [] },
+    });
+
+    expect(model.defaults.annualContributions).toBeCloseTo(57123.99);
+    expect(model.sourceSummary.contributionTotal).toBeCloseTo(19041.33);
+    expect(model.sourceSummary.contributionMonths).toBe(4);
   });
 
   it("reports inconsistent investment totals", () => {
@@ -206,6 +226,38 @@ describe("finance parsers", () => {
     expect(result.data[0].perPersonTotal).toBe(1467.455);
   });
 
+  it("recalculates vacation totals from expense rows and excludes later summary lines", () => {
+    const result = parseVacationTab([
+      ["6/25/26 - 7/3/26 Navigator of the Seas Mexico Cruise"],
+      ["Expense", "Price", "Notes"],
+      ["Cruise", "1642.52"],
+      ["Cabo Excursion", "169.89"],
+      ["Flights", "762.24"],
+      ["Airbnb", "127.68"],
+      ["Food (before and after cruise)", "62.96"],
+      ["Transportation", "169.62"],
+      ["San Pedro CVS", "45.58"],
+      ["Norman's Clothes Store", "21.95"],
+      ["Ensenada", "22.09"],
+      ["Mazatlan", "48.58"],
+      ["Luggage Storage", "18"],
+      ["LA Souvenirs", "32.78"],
+      [],
+      ["", "", "", "", "Every price listed is the total for Maddy and I"],
+      ["Grand total", "2934.91"],
+      ["Rough total per person (divide by 2)", "1467.455"],
+      ["Expenses pre-paid for BEFORE vacation", "2728.33"],
+      ["Expenses DURING vacation", "352.78"],
+    ], "Mexico Cruise");
+
+    expect(result.data[0].total).toBeCloseTo(3123.89);
+    expect(result.data[0].perPersonTotal).toBeCloseTo(1561.945);
+    expect(result.data[0].expenses).toHaveLength(12);
+    expect(result.data[0].expenses.some((expense) => expense.label.startsWith("Expenses"))).toBe(false);
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0].field).toBe("Grand total");
+  });
+
   it("builds vacation overview statistics", () => {
     const trips = [
       parseVacationTab([["1/1/24 - 1/3/24 Trip A"], ["Grand Total", "100"]], "Trip A").data[0],
@@ -228,11 +280,25 @@ describe("finance parsers", () => {
       ["Monthly"],
       ["Month", "Rent", "Electric", "Total"],
       ["August 2026", "1500", "100", ""],
+      ["February 2026", "", "100", ""],
     ]);
 
     expect(result.data[0].moveIn).toHaveLength(1);
     expect(result.data[0].items[0].value).toBe("1000");
     expect(result.data[0].monthly[0].total).toBe(1600);
+    expect(result.data[0].monthly[1].total).toBeNull();
+  });
+
+  it("corrects the housing typo in the display label without changing its value", () => {
+    const result = parseHousingWorkbook([
+      ["Move In"],
+      ["Service Initation Charge", "5.70"],
+    ]);
+
+    expect(result.data[0].moveIn[0]).toMatchObject({
+      label: "Service Initiation Charge",
+      value: "5.70",
+    });
   });
 
   it("calculates full FI and Coast FI milestones from editable assumptions", () => {

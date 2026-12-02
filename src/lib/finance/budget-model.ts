@@ -108,14 +108,12 @@ export function buildBudgetMetrics(allocations: BudgetAllocations): BudgetMetric
   const allocated = allocations.taxes + allocations.investing + allocations.savings + spending;
   const remainder = allocations.income - allocated;
   const freeToInvest = Math.abs(remainder) < 0.01 ? 0 : remainder;
-  const saved = allocations.investing + allocations.savings;
   return {
     income: allocations.income,
     taxes: allocations.taxes,
     spending,
     investing: allocations.investing,
     freeToInvest,
-    savingsRate: allocations.income > 0 ? saved / allocations.income : 0,
   };
 }
 

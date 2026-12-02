@@ -59,6 +59,8 @@ counts, and basic inferred types. It intentionally does not print cell contents.
 - Dashboard
 - Finance
 - Music
+- Maddy
+  - Song of the Year
 - Games
   - Library
   - Cornhole
@@ -75,6 +77,21 @@ counts, and basic inferred types. It intentionally does not print cell contents.
   - Secret
   - Screen Time
   - Movies
+  - Quotes
+  - TV Shows
+  - Skills
+  - Tech
+
+The Quotes page reads the `Sheet1` tab from `GOOGLE_SHEET_ID_QUOTES`. Its expected
+columns are `Quote`, `Found Where`, `Explanation`, and `Notes`; configure the
+spreadsheet ID in `.env.local` and in deployment environment variables. Run
+`npm run inspect:quotes` to check tab headers and row counts without printing
+quote contents.
+
+Maddy's Song of the Year artwork is matched against the title and artist in each
+source line using iTunes Search, with exact MusicBrainz/Cover Art Archive fallback.
+Only the artwork URL is cached (for 30 days); images remain hosted by their
+catalog providers. Unmatched songs show an explicit cover placeholder.
 
 ## Adding or updating a module
 

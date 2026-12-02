@@ -66,6 +66,21 @@ export function chooseRandomHike<T>(candidates: readonly T[], randomValue = Math
   return candidates[Math.floor(randomValue * candidates.length)];
 }
 
+export function summarizeMilesByYear(hikes: readonly Hike[]) {
+  const totals = new Map<number | null, number>();
+  for (const hike of hikes) {
+    if (hike.lengthMiles === null) continue;
+    totals.set(hike.year, (totals.get(hike.year) ?? 0) + hike.lengthMiles);
+  }
+  return [...totals.entries()]
+    .map(([year, miles]) => ({ year, miles }))
+    .sort((a, b) => {
+      if (a.year === null) return 1;
+      if (b.year === null) return -1;
+      return a.year - b.year;
+    });
+}
+
 export function filterAndSortHikes(
   hikes: readonly Hike[],
   options: { search?: string; year?: string; state?: string; withPhoto?: boolean; withNotes?: boolean; sort?: string },

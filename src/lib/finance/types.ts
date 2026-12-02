@@ -23,6 +23,12 @@ export type NetWorthPoint = {
   location: SourceLocation;
 };
 
+export type CashSavingsSnapshot = {
+  date: string;
+  total: number | null;
+  location: SourceLocation;
+};
+
 export type AnnualMetricPoint = {
   year: number;
   value: number;
@@ -96,4 +102,4 @@ export type BudgetLine = {
   ambiguous?: boolean;
 };
 export type BudgetData = { lines: BudgetLine[]; issues: ValidationIssue[]; source: { tab: string; frequency: BudgetFrequency } };
-export type BudgetMetrics = { income: number; taxes: number; spending: number; investing: number; freeToInvest: number; savingsRate: number };
+export type BudgetMetrics = { income: number; taxes: number; spending: number; investing: number; freeToInvest: number };

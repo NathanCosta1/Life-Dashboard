@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRaceLibrary } from "./parser";
+import { parseRaceDocument, parseRaceLibrary } from "./parser";
 
 const headers = [[
   "Name", "Location", "Date", "DOW", "Time Of Day", "Ran w/", "Training", "Goals",
@@ -16,6 +16,49 @@ describe("parseRaceLibrary", () => {
     ], new Date("2026-11-01T12:00:00"));
     const best = result.summary.personalBests.find((item) => item.distance === "10k");
     expect(best?.race.name).toBe("City 10K");
+  });
+
+  describe("parseRaceDocument", () => {
+    it("parses owner results, annotated times, and two-digit years from Doc blocks", () => {
+      const result = parseRaceDocument([
+        { style: "HEADING_1", text: "18) Cranky Crab 5k @ Seekonk YMCA" },
+        { style: "NORMAL_TEXT", text: "Date: 5/17/2026, Sunday (8am)" },
+        { style: "NORMAL_TEXT", text: "Time:" },
+        { style: "NORMAL_TEXT", text: "Me: 19:11" },
+        { style: "NORMAL_TEXT", text: "Karpicz: 20:30" },
+        { style: "NORMAL_TEXT", text: "Matthew: 20:31" },
+        { style: "NORMAL_TEXT", text: "My Watch Stats:" },
+        { style: "NORMAL_TEXT", text: "Me: 28:06" },
+        { style: "HEADING_1", text: "16) Frosty Half Marathon @ Raynham Middle School" },
+        { style: "NORMAL_TEXT", text: "Date: 12/7/25, Sunday (8:30AM)" },
+        { style: "NORMAL_TEXT", text: "Time: Me: 1:39:57" },
+        { style: "NORMAL_TEXT", text: "Cami: 1:41:09" },
+        { style: "NORMAL_TEXT", text: "Place:" },
+        { style: "NORMAL_TEXT", text: "Me: 81 / 524" },
+        { style: "HEADING_1", text: "3) Princess Half @Disney" },
+        { style: "NORMAL_TEXT", text: "Date: 2/24/19" },
+        { style: "NORMAL_TEXT", text: "Time: 2:17:35" },
+        { style: "HEADING_1", text: "19) CarMax Richmond Half Marathon" },
+        { style: "NORMAL_TEXT", text: "Date: 11/14/2026, Saturday" },
+        { style: "NORMAL_TEXT", text: "Time: 2:53:53 (Gun time 3:08:38) (for both) (avg pace 13:17)" },
+      ]);
+
+      const fiveK = result.races.find((race) => race.name === "Cranky Crab 5k");
+      expect(fiveK?.date).toBe("2026-05-17");
+      expect(fiveK?.status).toBe("completed");
+      expect(fiveK?.people[0]).toMatchObject({ name: "Me", resultTimeSeconds: 1151 });
+      expect(fiveK?.primaryTimeSeconds).toBeNull();
+      expect(result.summary.personalBests.find((best) => best.distance === "5k")?.race.name).toBe("Cranky Crab 5k");
+      expect(result.summary.personalBests.find((best) => best.distance === "5k")?.race.people[0].resultTimeSeconds).toBe(1151);
+      const frosty = result.races.find((race) => race.name === "Frosty Half Marathon");
+      expect(frosty?.people[0]).toMatchObject({ name: "Me", resultTimeSeconds: 5997 });
+      expect(result.summary.personalBests.find((best) => best.distance === "half-marathon")?.race.name).toBe("Frosty Half Marathon");
+      expect(result.races.find((race) => race.name === "Princess Half")?.date).toBe("2019-02-24");
+      expect(result.races.find((race) => race.name === "CarMax Richmond Half Marathon")?.primaryTimeSeconds).toBe(10433);
+      expect(result.summary.racesByYear.map(({ year }) => year)).toEqual([2019, 2025, 2026]);
+      expect(result.summary.unknownCount).toBe(0);
+      expect(result.summary.personalBests.map((best) => best.distance).sort()).toEqual(["5k", "half-marathon"]);
+    });
   });
 
   it("derives a 10K personal best from a scalar result with pace text", () => {
@@ -48,6 +91,15 @@ describe("parseRaceLibrary", () => {
     const best = result.summary.personalBests.find((item) => item.distance === "5k");
     expect(best?.race.name).toBe("Cranky Crab 5k");
     expect(best?.race.people[0].resultTimeSeconds).toBe(1151);
+  });
+
+  it("does not use another runner's time as a personal best", () => {
+    const result = parseRaceLibrary([
+      ...headers,
+      ["Local 5K", "", "8/2/2025", "", "", "", "", "", "Maddy: 28:06", "", "", "", "", "", "", "", "", "", "", "", ""],
+    ], new Date("2026-11-01T12:00:00"));
+
+    expect(result.summary.personalBests).toHaveLength(0);
   });
 
   it("normalizes dates, 5K times, and derives personal bests within the 5K distance", () => {
