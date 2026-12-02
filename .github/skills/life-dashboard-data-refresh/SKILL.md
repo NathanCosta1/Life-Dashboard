@@ -49,11 +49,25 @@ or its source contract materially changes. At minimum, record:
 | Games / Cornhole | `GOOGLE_SHEET_ID_CORNHOLE` | `npm run inspect:cornhole` |
 | MISC / Screen Time | `GOOGLE_SHEET_ID_SCREEN_TIME` | `npm run inspect:screen-time` |
 | MISC / Movies | `GOOGLE_SHEET_ID_MOVIES` | `npm run inspect:movies` |
+| MISC / Quotes | `GOOGLE_SHEET_ID_QUOTES` | `npm run inspect:quotes` |
 | Books | `GOOGLE_SHEET_ID_BOOKS` | `npm run inspect:books` |
 | Jobs | `GOOGLE_SHEET_ID_JOBS` | `npm run inspect:jobs` |
 | Secret | `GOOGLE_SHEET_ID_SECRET_SHEET` | `npm run inspect:secret` |
 | Recipes | `GOOGLE_DOC_ID_RECIPES` | `npm run inspect:recipes` |
 | Hikes | `GOOGLE_DOC_ID_HIKING` | `npm run inspect:hikes` |
+
+### Quotes
+
+- Source: `GOOGLE_SHEET_ID_QUOTES`, tab `Sheet1`, columns `Quote`, `Found Where`,
+  `Explanation`, and `Notes`.
+- Inspector: `scripts/inspect-quotes.mjs` / `npm run inspect:quotes`. It reports
+  headers and row counts without printing quote text or notes.
+- Parser and loader: `src/lib/misc/quotes/parser.ts` and
+  `src/lib/misc/quotes/data.ts`; route and wheel: `src/app/misc/quotes` and
+  `src/components/misc/quotes-wheel.tsx`.
+- Reads are cached for one hour. Blank quote rows are skipped with a diagnostic;
+  repeated quote text remains a separate source entry. The draw selects uniformly
+  from nonblank quote rows, with no history or filtering. Refresh after source edits.
 
 2. Inspect the relevant source before changing it. Run the matching inspector and review:
    - Actual headers and tab names.

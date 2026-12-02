@@ -13,7 +13,7 @@ export async function loadTvLibrary() {
     if (!tab) throw new Error(`The configured TV sheet is missing the "${tabName}" tab.`);
     values[tabName] = await readSheetMatrix({
       spreadsheetId,
-      range: `'${tabName}'!A1:F${tab.rowCount ?? 500}`,
+      range: `'${tabName}'!A1:Z${tab.rowCount ?? 500}`,
       revalidate: 60 * 60,
       tags: ["tv"],
     });

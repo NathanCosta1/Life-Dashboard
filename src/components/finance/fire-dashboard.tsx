@@ -298,13 +298,13 @@ export function FireDashboard({ model }: { model: FireDashboardModel }) {
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div><h1 className="mt-2 text-3xl font-semibold tracking-tight">FIRE calculator</h1><p className="mt-2 max-w-2xl text-muted-foreground">Model Coast FI and financial independence milestones with adjustable assumptions.</p></div>
       {retirementPlanningEnabled && <div className={`rounded-full px-3 py-1.5 text-sm font-medium ${result.retirementSupportsFi ? "bg-emerald-400/15 text-emerald-300" : "bg-rose-400/15 text-rose-300"}`}>{result.retirementSupportsFi ? "On track for FI by retirement" : "Not on track for FI by retirement"}</div>}
-      <button type="button" onClick={() => { setInputs(model.defaults); setContributionsGrow(false); setShowMonthlyValues(false); setRetirementPlanningEnabled(true); }} className="rounded-lg border px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">Reset dashboard values</button>
+      <button type="button" onClick={() => { setInputs(model.defaults); setContributionsGrow(false); setShowMonthlyValues(false); setRetirementPlanningEnabled(true); }} className="rounded-lg border px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground">Reset to source defaults</button>
     </div>
 
     <section className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
       <div className="min-w-0 rounded-xl border bg-card p-5">
         <h2 className="font-medium">Your assumptions</h2>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">These settings stay local to this calculator.</p>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">These assumptions are encoded in this page&apos;s shareable URL.</p>
         <div className="mt-5 space-y-4">
           <InputField label="Investable portfolio" value={inputs.startingPortfolio} onChange={update("startingPortfolio")} />
           <div className="flex items-center justify-between gap-3"><p className="text-sm font-medium">Cash flow assumptions</p><div className="flex rounded-lg border bg-muted/30 p-0.5 text-xs">{["Annual", "Monthly"].map((period) => <button key={period} type="button" onClick={() => setShowMonthlyValues(period === "Monthly")} className={`rounded-md px-2.5 py-1 transition-colors ${showMonthlyValues === (period === "Monthly") ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>{period}</button>)}</div></div>
@@ -323,7 +323,7 @@ export function FireDashboard({ model }: { model: FireDashboardModel }) {
           </label>
         </div>
         <p className="mt-5 border-t pt-4 text-xs leading-5 text-muted-foreground">Age {currentAge} · Born July 25, 2003</p>
-        {sourceParts.length > 0 && <p className="mt-2 text-xs leading-5 text-muted-foreground">Prefilled from dashboard data: {sourceParts.join(", ")}. Annual spending starts at a $40,000 planning baseline.</p>}
+        {sourceParts.length > 0 && <p className="mt-2 text-xs leading-5 text-muted-foreground">Prefilled from dashboard data: {sourceParts.join(", ")}. The contribution default is an annualized pace from {money(model.sourceSummary.contributionTotal)} across {model.sourceSummary.contributionMonths} recorded months ({money(model.defaults.annualContributions)}/year). Annual spending starts at a $40,000 planning baseline.</p>}
       </div>
 
       <div className="min-w-0 space-y-4">

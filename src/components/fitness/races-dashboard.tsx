@@ -22,10 +22,7 @@ function getPrimaryResultSeconds(race: RaceRecord) {
   const ownerResult = race.people.find((person) =>
     person.name.trim().toLowerCase() === "me" || person.name.trim().toLowerCase() === "nathan"
   );
-  if (ownerResult?.resultTimeSeconds !== null && ownerResult?.resultTimeSeconds !== undefined) {
-    return ownerResult.resultTimeSeconds;
-  }
-  return race.people[0]?.resultTimeSeconds ?? null;
+  return ownerResult?.resultTimeSeconds ?? null;
 }
 
 export function RacesDashboard({ data }: { data: RaceLibrary }) {

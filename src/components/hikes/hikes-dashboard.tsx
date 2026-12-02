@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { filterAndSortHikes } from "@/lib/hikes/parser";
+import { filterAndSortHikes, summarizeMilesByYear } from "@/lib/hikes/parser";
 import type { Hike, HikingLibrary } from "@/lib/hikes/types";
 
 export function HikesDashboard({ data }: { data: HikingLibrary }) {
@@ -33,13 +33,7 @@ export function HikesDashboard({ data }: { data: HikingLibrary }) {
   const highest = [...data.hikes].filter((hike) => hike.heightFeet !== null).sort((a, b) => (b.heightFeet ?? 0) - (a.heightFeet ?? 0))[0];
   const mostRecent = data.hikes.reduce<Hike | null>((latest, hike) => !latest || hike.number > latest.number ? hike : latest, null);
 
-  const yearMiles = useMemo(() => {
-    const totals: Record<number, number> = {};
-    for (const hike of data.hikes) {
-      if (hike.year && hike.lengthMiles !== null) totals[hike.year] = (totals[hike.year] ?? 0) + hike.lengthMiles;
-    }
-    return Object.entries(totals).map(([yearValue, miles]) => ({ year: Number(yearValue), miles }));
-  }, [data.hikes]);
+  const yearMiles = useMemo(() => summarizeMilesByYear(data.hikes), [data.hikes]);
   const maxYearMiles = Math.max(...yearMiles.map((item) => item.miles), 1);
   const stateTotals = useMemo(() => {
     const totals = new Map<string, { hikes: number; miles: number }>();
@@ -149,11 +143,11 @@ export function HikesDashboard({ data }: { data: HikingLibrary }) {
           <span>Valid length fields only</span>
         </div>
         <div className="hikes-bars">
-          {[...yearMiles].sort((a, b) => a.year - b.year).map((item) => (
-            <div className="hikes-bar-column" key={item.year}>
+          {yearMiles.map((item) => (
+            <div className="hikes-bar-column" key={item.year ?? "undated"}>
               <span className="hikes-bar-value">{item.miles.toFixed(1)} mi</span>
               <div className="hikes-bar-track"><i style={{ height: `${Math.max(12, item.miles / maxYearMiles * 100)}%` }} /></div>
-              <span>{item.year}</span>
+              <span>{item.year ?? "Undated"}</span>
             </div>
           ))}
         </div>

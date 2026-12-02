@@ -6,7 +6,6 @@ export type CashFlowYear = {
   income: AnnualMetricPoint | null;
   expenses: AnnualMetricPoint | null;
   savings: number | null;
-  savingsRate: number | null;
 };
 
 export type CashFlowDashboardModel = {
@@ -26,7 +25,6 @@ export function buildCashFlowDashboardModel(data: Pick<NetWorthData, "income" | 
       income,
       expenses,
       savings,
-      savingsRate: savings !== null && income?.value ? savings / income.value : null,
     };
   });
   return { years: rows, latest: rows.at(-1) ?? null, warnings: data.issues };

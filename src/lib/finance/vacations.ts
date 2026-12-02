@@ -24,18 +24,42 @@ export function parseVacationTab(rows: readonly (readonly string[])[], tab: stri
   const dateMatch = titleCell.match(dateRangePattern);
   const start = dateMatch ? parseDatePart(dateMatch[1]) : null;
   const end = dateMatch ? parseDatePart(dateMatch[2]) : null;
-  const expenses = rawRows
-    .filter((row) => normalizeLabel(row.cells[0] ?? "") !== "expense")
-    .flatMap((row) => {
-      const label = row.cells[0]?.trim() ?? "";
-      const amount = parseCurrency(row.cells[1] ?? "");
-      return label && amount !== null && !normalizeLabel(label).includes("total") && !normalizeLabel(label).includes("paid")
-        ? [{ label, amount, rowNumber: row.location.rowNumber }]
+  const expenseHeaderIndex = rows.findIndex((row) =>
+    normalizeLabel(row[0] ?? "") === "expense" && normalizeLabel(row[1] ?? "") === "price",
+  );
+  const rowsAfterHeader = rows.slice(expenseHeaderIndex + 1);
+  const firstBlankRow = rowsAfterHeader.findIndex((row) => row.every((cell) => !cell.trim()));
+  const expenseRows = expenseHeaderIndex === -1
+    ? rows
+    : firstBlankRow === -1 ? rowsAfterHeader : rowsAfterHeader.slice(0, firstBlankRow);
+  const expenses = expenseRows
+    .flatMap((cells, index) => {
+      const label = cells[0]?.trim() ?? "";
+      const amount = parseCurrency(cells[1] ?? "");
+      const normalizedLabel = normalizeLabel(label);
+      return label && amount !== null && !normalizedLabel.includes("total") && !normalizedLabel.includes("paid") && !normalizedLabel.startsWith("expenses ")
+        ? [{ label, amount, rowNumber: expenseHeaderIndex === -1 ? index + 1 : expenseHeaderIndex + index + 2 }]
         : [];
     });
   const totalRow = rawRows.find((row) => normalizeLabel(row.cells[0] ?? "").replace(/\s+/g, " ") === "grand total" || normalizeLabel(row.cells[0] ?? "") === "total");
   const perPersonRow = rawRows.find((row) => normalizeLabel(row.cells[0] ?? "").includes("per person"));
+  const listedTotal = totalRow ? parseCurrency(totalRow.cells[1] ?? "") : null;
+  const calculatedTotal = expenses.length ? expenses.reduce((sum, expense) => sum + expense.amount, 0) : null;
+  const sharedCostNote = rows.some((row) => row.some((cell) => /every price listed is the total for .+ and .+/i.test(cell)));
+  const perPersonTotal = sharedCostNote && calculatedTotal !== null
+    ? calculatedTotal / 2
+    : perPersonRow ? parseCurrency(perPersonRow.cells[1] ?? "") : null;
   const durationDays = start && end ? Math.round((end.getTime() - start.getTime()) / 86400000) + 1 : null;
+  const issues = listedTotal !== null && calculatedTotal !== null && Math.abs(listedTotal - calculatedTotal) > 0.01
+    ? [{
+      source: "vacationFinances" as const,
+      tab,
+      rowNumber: totalRow!.location.rowNumber,
+      field: "Grand total",
+      message: "Recorded grand total differs from the sum of listed expenses.",
+      value: totalRow!.cells[1],
+    }]
+    : [];
   return {
     data: [{
       name: tab,
@@ -44,12 +68,12 @@ export function parseVacationTab(rows: readonly (readonly string[])[], tab: stri
       endDate: formatDate(end),
       year: start?.getUTCFullYear() ?? null,
       durationDays,
-      total: totalRow ? parseCurrency(totalRow.cells[1] ?? "") : null,
-      perPersonTotal: perPersonRow ? parseCurrency(perPersonRow.cells[1] ?? "") : null,
+      total: calculatedTotal ?? listedTotal,
+      perPersonTotal,
       expenses,
       rows: rawRows,
       location: { source: "vacationFinances", tab, rowNumber: 1 },
     }],
-    issues: [],
+    issues,
   };
 }

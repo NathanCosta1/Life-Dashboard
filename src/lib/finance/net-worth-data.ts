@@ -1,10 +1,11 @@
 import { readSheetMatrix } from "@/lib/sheets";
 import { financeSources, getSourceTag, getSpreadsheetId } from "./sources";
-import { parseAnnualMetric, parseNetWorthPoints } from "./net-worth";
-import type { AnnualMetricPoint, NetWorthPoint, ValidationIssue } from "./types";
+import { parseAnnualMetric, parseCashSavingsSnapshots, parseNetWorthPoints } from "./net-worth";
+import type { AnnualMetricPoint, CashSavingsSnapshot, NetWorthPoint, ValidationIssue } from "./types";
 
 export type NetWorthData = {
   netWorth: NetWorthPoint[];
+  cashSavingsSnapshots: CashSavingsSnapshot[];
   income: AnnualMetricPoint[];
   expenses: AnnualMetricPoint[];
   issues: ValidationIssue[];
@@ -26,12 +27,14 @@ export async function loadNetWorthData(): Promise<NetWorthData> {
   const incomeRows = incomeResult.status === "fulfilled" ? incomeResult.value : [];
   const expensesRows = expensesResult.status === "fulfilled" ? expensesResult.value : [];
   const netWorth = parseNetWorthPoints(netWorthRows, "Net Worth");
+  const cashSavings = parseCashSavingsSnapshots(netWorthRows, "Net Worth");
   const income = parseAnnualMetric(incomeRows, "income", "Income");
   const expenses = parseAnnualMetric(expensesRows, "expenses", "Expenses");
   return {
     netWorth: netWorth.data,
+    cashSavingsSnapshots: cashSavings.data,
     income: income.data,
     expenses: expenses.data,
-    issues: [...netWorth.issues, ...income.issues, ...expenses.issues, ...issueFor("netWorth", netWorthResult), ...issueFor("income", incomeResult), ...issueFor("expenses", expensesResult)],
+    issues: [...netWorth.issues, ...cashSavings.issues, ...income.issues, ...expenses.issues, ...issueFor("netWorth", netWorthResult), ...issueFor("income", incomeResult), ...issueFor("expenses", expensesResult)],
   };
 }

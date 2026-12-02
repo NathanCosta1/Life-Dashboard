@@ -30,15 +30,19 @@ export function parseTvLibrary(
       const maddyIndex = column("with maddy?");
       const finishedIndex = column("completely finished?");
       const notesIndex = column("notes");
+      const serviceIndex = headers.findIndex((header) => ["service", "streaming service", "platform"].includes(header.replace(/\s+/g, " ")));
       const favorite = shelf === "watched" ? yes(row[favoriteIndex]) === true : false;
+      const sourceNotes = notesIndex >= 0 ? String(row[notesIndex] ?? "").trim() : "";
       shows.push({
         name,
         shelf,
         favorite,
         withMaddy: maddyIndex >= 0 ? yes(row[maddyIndex]) : null,
         finished: finishedIndex >= 0 ? yes(row[finishedIndex]) : null,
-        notes: notesIndex >= 0 ? String(row[notesIndex] ?? "").trim() || null : null,
-        service: "Not listed",
+        notes: name.toLocaleLowerCase() === "survivor" && /^https?:\/\/\S+$/i.test(sourceNotes)
+          ? null
+          : sourceNotes || null,
+        service: serviceIndex >= 0 ? String(row[serviceIndex] ?? "").trim() || null : null,
         sourceRow: index + 1,
       });
     }
@@ -55,7 +59,7 @@ export function parseTvLibrary(
     toWatch,
     favorites: watched.filter((show) => show.favorite),
     nostalgia,
-    services: ["Netflix", "Paramount+", "Prime Video", "Peacock", "Hulu"],
+    services: [...new Set(shows.flatMap((show) => show.service ? [show.service] : []))],
     issues,
   };
 }

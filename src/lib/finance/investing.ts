@@ -1,6 +1,10 @@
 import type { InvestmentMonth, ParseResult } from "./types";
 import { isBlankRow, normalizeLabel, parseCurrency, parseMonth, parseYear } from "./parsers";
 
+function displayAccountName(value: string) {
+  return value.replace(/\bBrokeage\b/gi, "Brokerage");
+}
+
 export function parseInvestmentTab(
   rows: readonly (readonly string[])[],
   tab: string,
@@ -20,7 +24,7 @@ export function parseInvestmentTab(
     if (cell.trim()) {
       currentAccount = cell.trim();
     }
-    const name = currentAccount;
+    const name = displayAccountName(currentAccount);
     const detail = normalizeLabel(detailHeader[index] ?? "");
     if (
       index === 0 ||
