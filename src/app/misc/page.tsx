@@ -47,6 +47,10 @@ export default function MiscPage() {
           <span>06</span>
           <div><p>Inventory / wishlist</p><h2>Tech</h2></div><strong aria-hidden="true">→</strong>
         </Link>
+        <Link href="/misc/quotes" className="misc-subpage misc-subpage-quotes">
+          <span>07</span>
+          <div><p>Saved words / random draw</p><h2>Quotes</h2></div><strong aria-hidden="true">→</strong>
+        </Link>
       </section>
     </div>
   );

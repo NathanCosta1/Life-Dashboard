@@ -1,4 +1,4 @@
-export { parseAnnualMetric, parseNetWorthPoints } from "./net-worth";
+export { parseAnnualMetric, parseCashSavingsSnapshots, parseNetWorthPoints } from "./net-worth";
 export { loadNetWorthData } from "./net-worth-data";
 export type { NetWorthData } from "./net-worth-data";
 export { buildNetWorthDashboardModel } from "./net-worth-model";
@@ -18,6 +18,9 @@ export type {
   InvestmentDashboardModel,
 } from "./investing-model";
 export { loadInvestmentData } from "./investing-data";
+export { buildSavingsRateModel, formatSavingsRate, formatSavingsRateBreakdown, GROSS_ANNUAL_INCOME, SAVINGS_RATE_DEFINITION } from "./savings-rate";
+export type { SavingsRateModel } from "./savings-rate";
+export { loadSavingsRateData } from "./savings-rate-data";
 export type { InvestmentData, InvestmentSourceTab } from "./investing-data";
 export { parseHousingTab } from "./semi-structured";
 export { loadVacationData } from "./vacations-data";
@@ -41,6 +44,7 @@ export { buildBudgetMetrics, buildBudgetDashboardModel, budgetLineWithCategory }
 export type { BudgetData } from "./types";
 export type {
   AnnualMetricPoint,
+  CashSavingsSnapshot,
   HousingSnapshot,
   HousingMonthlyCost,
   InvestmentMonth,

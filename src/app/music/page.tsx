@@ -11,6 +11,11 @@ const musicAreas = [
     description: "Explore recurring songs, albums, and artists across your annual playlists.",
     href: "/music/years",
   },
+  {
+    title: "Discovery map",
+    description: "Trace artists across the years and branch out from seeds you choose.",
+    href: "/music/discover",
+  },
 ];
 
 export default function MusicPage() {

@@ -5,6 +5,7 @@ import {
   filterAndSortHikes,
   parseHikeDate,
   parseHikingDocument,
+  summarizeMilesByYear,
   type HikeBlock,
 } from "./parser";
 
@@ -99,5 +100,20 @@ describe("hike filtering and selection", () => {
     expect(chooseRandomHike(["a", "b"], .999)).toBe("b");
     expect(chooseRandomHike([], 0)).toBeNull();
     expect(() => chooseRandomHike(["a"], 1)).toThrow(RangeError);
+  });
+
+  it("keeps recorded miles from hikes whose year is not in the source", () => {
+    const library = parseHikingDocument("Hikes", [
+      { style: "NORMAL_TEXT", text: "41) Cannon Mountain" },
+      { style: "NORMAL_TEXT", text: "Length: 14 miles" },
+      { style: "NORMAL_TEXT", text: "42) Dated hike" },
+      { style: "NORMAL_TEXT", text: "Date: 6/1/2024" },
+      { style: "NORMAL_TEXT", text: "Length: 3 miles" },
+    ]);
+
+    expect(summarizeMilesByYear(library.hikes)).toEqual([
+      { year: 2024, miles: 3 },
+      { year: null, miles: 14 },
+    ]);
   });
 });

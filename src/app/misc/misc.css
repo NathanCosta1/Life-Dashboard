@@ -202,6 +202,30 @@
   border-radius: 999px 999px 24px 24px;
   background: linear-gradient(145deg, #1d3551, #0c1724);
 }
+.misc-subpage-quotes {
+  min-height: 190px;
+  position: relative;
+  overflow: hidden;
+  color: #f1e7d2;
+  border-color: #34585c;
+  background:
+    radial-gradient(circle at 78% 28%, rgba(210,173,104,.28), transparent 5rem),
+    linear-gradient(145deg, #172c39, #101b29);
+}
+.misc-subpage-quotes::after {
+  position: absolute;
+  top: -28px;
+  right: 12px;
+  color: rgba(210,173,104,.18);
+  content: "“";
+  font-family: Georgia, serif;
+  font-size: 180px;
+  line-height: 1;
+}
+.misc-subpage-quotes h2 {
+  color: #d2ad68;
+  font-size: clamp(40px, 4vw, 56px);
+}
 
 .misc-subpage:hover,
 .misc-subpage:focus-visible {

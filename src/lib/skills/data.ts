@@ -1,4 +1,5 @@
 import { loadGoogleDocument } from "@/lib/google-doc";
+import { getProgressDetail } from "./parser";
 
 export async function loadSkillsLibrary() {
   const loader = loadGoogleDocument("GOOGLE_DOC_ID_COOL_THINGS", "cool-things-v1");
@@ -43,7 +44,7 @@ export async function loadSkillsLibrary() {
   for (const name of inProgressNames) {
     if (doc.blocks.some((block) => block.text.includes(name))) {
       const blockIndex = doc.blocks.findIndex((block) => block.text.includes(name));
-      const detail = doc.blocks[blockIndex + 1]?.text ?? null;
+      const detail = getProgressDetail(doc.blocks, blockIndex);
       inProgress.push({ name: name.replace(/\s*\(.*\)$/, ""), detail, sourceOrder: blockIndex });
     }
   }

@@ -1,9 +1,17 @@
 import Link from "next/link";
+import {
+  formatSavingsRate,
+  formatSavingsRateBreakdown,
+  SAVINGS_RATE_DEFINITION,
+} from "@/lib/finance/savings-rate";
+import { loadSavingsRateData } from "@/lib/finance/savings-rate-data";
+import { FinanceLock } from "@/components/finance/finance-lock";
+import { isFinanceUnlocked } from "@/lib/finance/access";
 
 const financeAreas = [
   {
     title: "Budget",
-    description: "Model Nathan's Planned budget, savings rate, and free cash flow.",
+    description: "Model the planned pay-period budget, investment allocation, and available cash.",
     href: "/finance/budget",
     status: "Available",
   },
@@ -21,7 +29,7 @@ const financeAreas = [
   },
   {
     title: "Income & expenses",
-    description: "Compare annual income, expenses, and savings rate.",
+    description: "Compare recorded annual income and expenses alongside the shared savings rate.",
     href: "/finance/cash-flow",
     status: "Available",
   },
@@ -45,7 +53,10 @@ const financeAreas = [
   },
 ];
 
-export default function FinancePage() {
+export default async function FinancePage() {
+  if (!(await isFinanceUnlocked())) return <FinanceLock />;
+
+  const savingsRate = await loadSavingsRateData();
   return (
     <div className="min-h-screen px-6 py-8 sm:px-10 lg:px-12">
       <p className="finance-kicker">Finance</p>
@@ -53,6 +64,13 @@ export default function FinancePage() {
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Budget, investments, net worth, income, and related planning areas.
       </p>
+
+      <section className="mt-6 max-w-2xl rounded-xl border bg-card p-5" aria-label="Savings rate">
+        <p className="text-sm text-muted-foreground">Savings rate{ savingsRate.year ? ` · ${savingsRate.year}` : ""}</p>
+        <p className="mt-2 text-3xl font-semibold tabular-nums">{formatSavingsRate(savingsRate)}</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{SAVINGS_RATE_DEFINITION}</p>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{formatSavingsRateBreakdown(savingsRate)}</p>
+      </section>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Finance areas">
         {financeAreas.map((area) => {

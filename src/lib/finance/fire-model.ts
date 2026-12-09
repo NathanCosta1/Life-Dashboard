@@ -33,6 +33,8 @@ export type FireDashboardModel = {
     portfolioYear: number | null;
     spendingYear: number | null;
     contributionYear: number | null;
+    contributionTotal: number;
+    contributionMonths: number;
   };
 };
 
@@ -40,14 +42,14 @@ function latestValue<T extends { year: number }>(points: T[]): T | null {
   return [...points].sort((a, b) => b.year - a.year)[0] ?? null;
 }
 
-function annualizedContribution(data: InvestmentData): { value: number; year: number | null } {
+function annualizedContribution(data: InvestmentData): { value: number; total: number; activeMonths: number; year: number | null } {
   const populatedYears = [...new Set(data.months.map((month) => month.year))].sort((a, b) => b - a);
   const year = populatedYears[0] ?? null;
-  if (year === null) return { value: 0, year: null };
+  if (year === null) return { value: 0, total: 0, activeMonths: 0, year: null };
   const months = data.months.filter((month) => month.year === year);
   const total = months.reduce((sum, month) => sum + month.total, 0);
   const activeMonths = months.filter((month) => month.accounts.length > 0).length;
-  return { value: activeMonths > 0 ? (total / activeMonths) * 12 : 0, year };
+  return { value: activeMonths > 0 ? (total / activeMonths) * 12 : 0, total, activeMonths, year };
 }
 
 export function buildFireDashboardModel(data: Pick<NetWorthData, "netWorth" | "expenses"> & { investments: InvestmentData }): FireDashboardModel {
@@ -77,6 +79,8 @@ export function buildFireDashboardModel(data: Pick<NetWorthData, "netWorth" | "e
       portfolioYear: latestPortfolio?.year ?? null,
       spendingYear: latestSpending?.year ?? null,
       contributionYear: contribution.year,
+      contributionTotal: contribution.total,
+      contributionMonths: contribution.activeMonths,
     },
   };
 }

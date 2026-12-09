@@ -7,6 +7,10 @@ export type HousingWorkbook = {
   monthly: HousingMonthlyCost[];
 };
 
+function displayLabel(value: string) {
+  return value.replace(/\bInitation\b/i, "Initiation");
+}
+
 export function parseHousingWorkbook(rows: readonly (readonly string[])[], tab = "HV - RVA"): ParseResult<HousingWorkbook> {
   const moveIn: HousingSnapshot[] = [];
   const items: HousingSnapshot[] = [];
@@ -25,14 +29,21 @@ export function parseHousingWorkbook(rows: readonly (readonly string[])[], tab =
       return;
     }
     if (section === "monthly" && monthlyHeaders.length && row[0]?.trim() && /^[A-Za-z]+ \d{4}$/.test(row[0].trim())) {
-      const categories = Object.fromEntries(monthlyHeaders.slice(1, -1).map((header, categoryIndex) => [header, parseCurrency(row[categoryIndex + 1] ?? "")]));
+      const month = row[0].trim().replace(/^Feburary\b/i, "February");
+      const categoryValues = monthlyHeaders.slice(1, -1).map((header, categoryIndex) => [
+        header,
+        parseCurrency(row[categoryIndex + 1] ?? ""),
+      ] as const);
+      const categories = Object.fromEntries(categoryValues);
       const listedTotal = parseCurrency(row[monthlyHeaders.length - 1] ?? "");
-      const calculatedTotal = Object.values(categories).reduce<number | null>((sum, value) => value === null ? sum : (sum ?? 0) + value, null);
-      monthly.push({ month: row[0].trim(), total: listedTotal ?? calculatedTotal, categories, location });
+      const calculatedTotal = categoryValues.length > 0 && categoryValues.every(([, value]) => value !== null)
+        ? categoryValues.reduce((sum, [, value]) => sum + value!, 0)
+        : null;
+      monthly.push({ month, total: listedTotal ?? calculatedTotal, categories, location });
       return;
     }
     if ((section === "moveIn" || section === "items") && row[0]?.trim() && row[1]?.trim() && first !== "item" && !first.includes("total")) {
-      (section === "moveIn" ? moveIn : items).push({ label: row[0].trim(), value: row[1].trim(), location });
+      (section === "moveIn" ? moveIn : items).push({ label: displayLabel(row[0].trim()), value: row[1].trim(), location });
     }
   });
 

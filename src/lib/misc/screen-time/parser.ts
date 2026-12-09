@@ -46,12 +46,13 @@ function parseOwner(
       const note = nonNumericNote;
       const imputed = Boolean(note && /imput/i.test(note));
 
-      if (!dailyAverageHours && rawDaily) {
+      if (dailyAverageHours === null && rawDaily) {
         issues.push({ source: "screen-time", owner, rowNumber, field: "AVG", message: "Daily average could not be parsed." });
       }
       if (dailyAverageHours !== null && dailyAverageHours < 0) {
         issues.push({ source: "screen-time", owner, rowNumber, field: "AVG", message: "Daily average is negative." });
       }
+      if (!rawDaily) continue;
       weeks.push({
         label: rawWeek,
         dailyAverageHours,
@@ -98,7 +99,7 @@ function parseOwner(
     week.dailyAverageHours !== null && (!best || best.dailyAverageHours === null || week.dailyAverageHours > (best.dailyAverageHours ?? -Infinity)) ? week : best, null);
   const lowestWeekAverage = weeks.reduce<ScreenTimeWeek | null>((best, week) =>
     week.dailyAverageHours !== null && (!best || best.dailyAverageHours === null || week.dailyAverageHours < (best.dailyAverageHours ?? Infinity)) ? week : best, null);
-  const recentFour = weeks.slice(-4).map((week) => week.dailyAverageHours).filter((value): value is number => value !== null);
+  const recentFour = weeks.map((week) => week.dailyAverageHours).filter((value): value is number => value !== null).slice(-4);
   const elapsedWeekCount = validHours.length;
   const projectedAnnualHours = elapsedWeekCount >= 2 && latestHours !== null
     ? latestHours / elapsedWeekCount * 52

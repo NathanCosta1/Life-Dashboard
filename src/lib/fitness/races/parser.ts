@@ -20,7 +20,9 @@ function normalizeHeader(value: string) {
 }
 
 function parseDate(raw: string): string | null {
-  const value = raw.trim();
+  const dateValue = raw.trim().match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/(?:\d{4}|\d{2}))/)?.[1];
+  if (!dateValue) return null;
+  const value = dateValue;
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (iso) {
     const year = Number(iso[1]);
@@ -62,12 +64,7 @@ function getDistance(name: string): { distance: RaceDistance | null; label: stri
 }
 
 function parseDuration(raw: string, distance: RaceDistance | null): number | null {
-  const value = raw.trim()
-    .replace(/\s*\([^)]*\)\s*$/, "")
-    .replace(/\s+(?:at\s+)?\d+(?:\:\d{2})?\s*(?:\/?km|\/?mi|pace)\s*$/i, "")
-    .trim();
-  if (!value) return null;
-  const time = /^(\d{1,3}):(\d{2})(?::(\d{2}))?$/.exec(value);
+  const time = /^(\d{1,3}):(\d{2})(?::(\d{2}))?(?=$|\s|\()/.exec(raw.trim());
   if (!time) return null;
   if (time[3] !== undefined) {
     const first = Number(time[1]);
@@ -87,11 +84,10 @@ function parseDuration(raw: string, distance: RaceDistance | null): number | nul
 
 function parseNamedResults(rawTime: string, rawPlace: string, distance: RaceDistance | null) {
   const people: RaceResultPerson[] = [];
-  if (!rawTime.includes("\n") && !rawPlace.includes("\n")) return people;
   const timeLines = rawTime.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const placeLines = rawPlace.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   for (let index = 0; index < timeLines.length; index += 1) {
-    const colon = timeLines[index].match(/^([^:]+):\s*(.+)$/);
+    const colon = timeLines[index].match(/^([^:\d][^:]*):\s*(.+)$/);
     if (!colon) continue;
     const name = colon[1].trim();
     const label = colon[2].trim();
@@ -127,6 +123,11 @@ function parseWeight(raw: string): number | null {
 function parsePrimaryTime(raw: string, distance: RaceDistance | null, issues: RaceIssue[], rowNumber: number) {
   const clean = raw.trim();
   if (!clean) return null;
+  const namedResults = clean.split(/\r?\n/).some((line) => {
+    const match = line.trim().match(/^[^:\d][^:]*:\s*(.+)$/);
+    return match !== null && parseDuration(match[1], distance) !== null;
+  });
+  if (namedResults) return null;
   if (clean.includes("\n")) return null;
   const seconds = parseDuration(clean, distance);
   if (seconds === null) {
@@ -140,10 +141,7 @@ function getPrimaryResultSeconds(race: RaceRecord): number | null {
   const ownerResult = race.people.find((person) =>
     person.name.trim().toLowerCase() === "me" || person.name.trim().toLowerCase() === "nathan"
   );
-  if (ownerResult?.resultTimeSeconds !== null && ownerResult?.resultTimeSeconds !== undefined) {
-    return ownerResult.resultTimeSeconds;
-  }
-  return race.people[0]?.resultTimeSeconds ?? null;
+  return ownerResult?.resultTimeSeconds ?? null;
 }
 
 export function parseRaceLibrary(rows: readonly (readonly string[])[], now = new Date()): RaceLibrary {
@@ -274,140 +272,65 @@ export function parseRaceLibrary(rows: readonly (readonly string[])[], now = new
 }
 
 export function parseRaceDocument(blocks: readonly { style: string | null; text: string }[]): RaceLibrary {
-  const issues: RaceIssue[] = [];
-  const races: RaceRecord[] = [];
-  let current: RaceRecord | null = null;
+  const rows: string[][] = [Array.from(HEADERS)];
+  const indexes = new Map(HEADERS.map((header, index) => [normalizeHeader(header), index]));
+  const aliases = new Map<string, string>([
+    ["my goal", "Goals"],
+    ["results", "Results Link"],
+    ["pictures", "Pictures Link"],
+    ["notes", "MISC"],
+  ]);
+  let current: string[] | null = null;
+  let activeFieldIndex: number | null = null;
 
-  const finish = () => {
-    if (!current) return;
-    races.push(current);
+  const append = (index: number, value: string) => {
+    if (!current || !value) return;
+    current[index] = [current[index], value].filter(Boolean).join("\n");
   };
 
-  for (let index = 0; index < blocks.length; index += 1) {
-    const block = blocks[index];
+  for (const block of blocks) {
     const text = block.text.trim();
+    if (!text) continue;
+
     if (block.style === "HEADING_1") {
-      finish();
-      const name = text.replace(/^\d+\)\s*/, "").replace(/\s*@.*$/, "").trim();
-      const distance = getDistance(name);
-      current = {
-        id: `doc-race-${index}-${name}`,
-        name,
-        location: text.match(/@\s*(.+)$/)?.[1]?.trim() ?? null,
-        date: null,
-        dateLabel: null,
-        dayOfWeek: null,
-        timeOfDay: null,
-        companions: [],
-        companionText: null,
-        training: null,
-        goals: null,
-        primaryTimeSeconds: null,
-        primaryTimeLabel: null,
-        placeLabel: null,
-        distanceLabel: distance.label,
-        distanceMeters: distance.meters,
-        distance: distance.distance,
-        splits: [],
-        splitLabels: [],
-        watchStats: null,
-        courseConditions: null,
-        weather: null,
-        weight: null,
-        weightRaw: null,
-        price: null,
-        amenities: null,
-        playlist: null,
-        resultsUrl: null,
-        picturesUrl: null,
-        notes: null,
-        people: [],
-        status: "unknown",
-        sourceRowNumber: index + 1,
-      };
+      const heading = text.match(/^(?:\d+|XX)\)\s*(.+)$/i);
+      current = null;
+      activeFieldIndex = null;
+      if (!heading) continue;
+      const locationMatch = heading[1].match(/\s*@\s*(.+)$/);
+      current = Array.from({ length: HEADERS.length }, () => "");
+      activeFieldIndex = null;
+      current[indexes.get("name")!] = locationMatch
+        ? heading[1].slice(0, locationMatch.index).trim()
+        : heading[1].trim();
+      current[indexes.get("location")!] = locationMatch?.[1].trim() ?? "";
+      rows.push(current);
       continue;
     }
+
     if (!current) continue;
     const field = text.match(/^([^:]+):\s*(.*)$/);
-    if (!field) {
-      current.notes = [current.notes, text].filter(Boolean).join("\n") || null;
-      continue;
-    }
-    const label = field[1].trim().toLowerCase();
-    const value = field[2].trim();
-    if (label === "date") {
-      const dateMatch = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-      if (dateMatch) {
-        const [, month, day, year] = dateMatch;
-        current.date = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    if (field) {
+      const label = normalizeHeader(field[1]);
+      const value = field[2].trim();
+      const fieldName = aliases.get(label) ?? HEADERS.find((header) => normalizeHeader(header) === label);
+      if (fieldName) {
+        const index = indexes.get(normalizeHeader(fieldName));
+        if (index !== undefined) {
+          activeFieldIndex = index;
+          if (fieldName === "Results Link" || fieldName === "Pictures Link") {
+            const url = validUrl(value);
+            if (url) current[index] = url;
+            else append(indexes.get("misc")!, value ? `${field[1]}: ${value}` : "");
+          } else {
+            append(index, value);
+          }
+          continue;
+        }
       }
-      current.dateLabel = value;
-    } else if (label === "ran w/") {
-      current.companionText = value;
-      current.companions = value.split(/,\s*|\s*&\s*/).map((name) => name.trim()).filter(Boolean);
-    } else if (label === "training") current.training = value;
-    else if (label === "goals") current.goals = value;
-    else if (label === "time") {
-      current.primaryTimeLabel = value;
-      current.primaryTimeSeconds = parseDuration(value, current.distance);
-    } else if (label === "place") current.placeLabel = value;
-    else if (label === "splits") current.splits = value.split(/\s*[·,]\s*/).filter(Boolean);
-    else if (label === "my watch stats") current.watchStats = value;
-    else if (label === "course conditions") current.courseConditions = value;
-    else if (label === "weather") current.weather = value;
-    else if (label === "amenities") current.amenities = value;
-    else if (label === "results") current.resultsUrl = validUrl(value);
-    else if (label === "pictures") current.picturesUrl = validUrl(value);
-    else if (label === "misc" || label === "notes") current.notes = value;
-  }
-  finish();
-
-  races.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  const completed = races.filter((race) => race.primaryTimeSeconds !== null);
-  const personalBests: PersonalBest[] = [];
-  for (const distance of ["5k", "10k", "half-marathon"] as const) {
-    const best = completed
-      .filter((race) => race.distance === distance)
-      .sort((a, b) => (a.primaryTimeSeconds ?? Infinity) - (b.primaryTimeSeconds ?? Infinity))[0];
-    if (best) personalBests.push({
-      distance,
-      label: distance === "5k" ? "5K" : distance === "10k" ? "10K" : "Half Marathon",
-      race: best,
-    });
-  }
-  const yearMap = new Map<number, number>();
-  const distanceMap = new Map<RaceDistance | "unknown", number>();
-  for (const race of races) {
-    if (race.date) {
-      const year = Number(race.date.slice(0, 4));
-      yearMap.set(year, (yearMap.get(year) ?? 0) + 1);
     }
-    const key = race.distance ?? "unknown";
-    distanceMap.set(key, (distanceMap.get(key) ?? 0) + 1);
+    append(activeFieldIndex ?? indexes.get("misc")!, text);
   }
-  const dated = races.filter((race) => race.date);
-  const distanceLabels = new Map<RaceDistance | "unknown", string>([
-    ["5k", "5K"], ["10k", "10K"], ["half-marathon", "Half Marathon"], ["marathon", "Marathon"], ["other", "Other"], ["unknown", "Unknown"],
-  ]);
-  return {
-    title: "Races",
-    races,
-    issues,
-    summary: {
-      raceCount: races.length,
-      completedCount: completed.length,
-      upcomingCount: 0,
-      unknownCount: races.length - completed.length,
-      validTimeCount: completed.length,
-      firstRace: dated.at(-1) ?? null,
-      latestRace: dated[0] ?? null,
-      personalBests,
-      racesByYear: [...yearMap.entries()].sort(([a], [b]) => a - b).map(([year, count]) => ({ year, count })),
-      racesByDistance: [...distanceMap.entries()].map(([name, count]) => ({ name, label: distanceLabels.get(name) ?? "Unknown", count })).sort((a, b) => b.count - a.count),
-      notesCount: races.filter((race) => race.notes).length,
-      watchStatsCount: races.filter((race) => race.watchStats).length,
-      multiPersonRaceCount: races.filter((race) => race.companions.length > 1).length,
-      podiumCount: 0,
-    },
-  };
+
+  return parseRaceLibrary(rows);
 }

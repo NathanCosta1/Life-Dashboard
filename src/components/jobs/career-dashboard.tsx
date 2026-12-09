@@ -160,8 +160,8 @@ export function CareerDashboard({ data }: { data: CareerLibrary }) {
                   <p className="jobs-role-company">{job.company}</p>
                   <h2>{job.title}</h2>
                   <dl className="jobs-pay-ledger">
-                    <div><dt>Start</dt><dd>{formatPay(job, job.startPay)}</dd></div>
-                    <div><dt>End</dt><dd>{job.isCurrent ? "Current" : formatPay(job, job.endPay)}</dd></div>
+                    <div><dt>Start pay</dt><dd>{formatPay(job, job.startPay)}</dd></div>
+                    <div><dt>End pay</dt><dd>{job.isCurrent ? "Current" : formatPay(job, job.endPay)}</dd></div>
                     <div><dt>Type</dt><dd>{job.payType === null ? "Not provided" : job.payType === "hourly" ? "Hourly" : "Salary"}</dd></div>
                   </dl>
                   {(job.notes || job.bonuses) && (

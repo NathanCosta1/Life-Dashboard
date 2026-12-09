@@ -1,4 +1,5 @@
 import { buildFireOverviewPrompt, extractFireOverview, fireOverviewSystemPrompt, parseFireOverviewScenario } from "@/lib/finance/fire-overview";
+import { isFinanceUnlocked } from "@/lib/finance/access";
 
 export const runtime = "nodejs";
 
@@ -10,6 +11,10 @@ function jsonError(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
+  if (!(await isFinanceUnlocked())) {
+    return jsonError("Finance access is required.", 401);
+  }
+
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) {
     return jsonError("Request origin is not allowed.", 403);

@@ -37,7 +37,7 @@ export default async function TvPage() {
                 <div><strong>{show.name}</strong>{show.favorite && <span className="tv-favorite">Favorite</span>}</div>
                 <div className="tv-badges">
                   {show.withMaddy === true && <span>With Maddy</span>}
-                  <span>Service not listed</span>
+                  {show.service && <span>{show.service}</span>}
                 </div>
                 {show.notes && <p>{show.notes}</p>}
               </article>

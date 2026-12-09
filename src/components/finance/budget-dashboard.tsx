@@ -13,11 +13,17 @@ import {
   type BudgetAllocations,
   type BudgetBenefitAssumptions,
 } from "@/lib/finance/budget-model";
+import {
+  formatSavingsRate,
+  formatSavingsRateBreakdown,
+  SAVINGS_RATE_DEFINITION,
+  type SavingsRateModel,
+} from "@/lib/finance/savings-rate";
 import type { BudgetData } from "@/lib/finance/types";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const allocationDetails: Record<keyof BudgetAllocations, { label: string; detail: string; color: string }> = {
-  income: { label: "Income", detail: "Take-home pay", color: "#38bdf8" },
+  income: { label: "Income", detail: "Gross pay", color: "#38bdf8" },
   taxes: { label: "Taxes", detail: "Income taxes and payroll deductions", color: "#f59e0b" },
   investing: { label: "Investing", detail: "401(k), ESPP, Roth IRA + brokerage; match estimated below", color: "#34d399" },
   fun: { label: "Fun", detail: "Dining, hobbies, and discretionary spending", color: "#f472b6" },
@@ -107,7 +113,7 @@ function ScenarioInput({
   );
 }
 
-export function BudgetDashboard({ data }: { data: BudgetData }) {
+export function BudgetDashboard({ data, savingsRate }: { data: BudgetData; savingsRate: SavingsRateModel }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -229,8 +235,9 @@ export function BudgetDashboard({ data }: { data: BudgetData }) {
         <Metric label="Core outflows" value={money.format(value(metrics.taxes + metrics.spending))} detail="Taxes + planned categories" />
         <Metric label={`${annual ? "Annual" : "Monthly"} investing`} value={money.format(value(metrics.investing))} />
         <Metric label={metrics.freeToInvest < 0 ? "Over budget" : "Available"} value={money.format(value(Math.abs(metrics.freeToInvest)))} detail={metrics.freeToInvest < 0 ? "Reduce or reassign planned amounts" : "To invest or allocate"} />
-        <Metric label="Savings rate" value={`${Math.round(metrics.savingsRate * 100)}%`} detail="Investing + savings ÷ income" />
+        <Metric label={`Savings rate${savingsRate.year ? ` · ${savingsRate.year}` : ""}`} value={formatSavingsRate(savingsRate)} detail="Investments + cash savings increase ÷ gross income" />
       </section>
+      <p className="mt-3 text-xs leading-5 text-muted-foreground">{SAVINGS_RATE_DEFINITION} {formatSavingsRateBreakdown(savingsRate)}</p>
 
       <section className="mt-6 rounded-xl border bg-card p-4 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">

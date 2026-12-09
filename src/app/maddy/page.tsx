@@ -8,11 +8,11 @@ export default async function MaddyPage() {
     <main className="maddy-page">
       <Link href="/" className="maddy-back"><span aria-hidden="true">←</span> Life Dashboard</Link>
       <header className="maddy-hero">
-        <div className="maddy-hero-copy"><p>Maddy / personal archive</p><h1>Maddy</h1></div>
-        <div className="maddy-hero-mark"><span>M</span><small>Personal archive</small></div>
+        <div className="maddy-hero-copy"><h1>Maddy</h1></div>
+        <div className="maddy-hero-mark"><span>M</span></div>
       </header>
       <section className="maddy-subpages">
-        <Link href="/maddy/towel-animals" className="maddy-subpage maddy-subpage-towels"><span>01</span><div><p>Captioned archive</p><h2>Towel Animals</h2></div><strong aria-hidden="true">→</strong></Link>
+        <Link href="/maddy/towel-animals" className="maddy-subpage maddy-subpage-towels"><span>01</span><div><h2>Towel Animals</h2></div><strong aria-hidden="true">→</strong></Link>
         <Link href="/maddy/song-of-the-year" className="maddy-subpage maddy-subpage-song"><span>02</span><div><p>{current?.year ?? ""} pick</p><h2>Song of the Year</h2></div><strong aria-hidden="true">→</strong></Link>
       </section>
       <footer className="maddy-section-heading" style={{ marginTop: 28 }}><p>Data as of Dec 1, 2026</p></footer>

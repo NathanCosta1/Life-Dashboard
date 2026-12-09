@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ReadingReplay } from "@/components/books/reading-replay";
+import { buildReadingActivity } from "@/lib/books/reading-activity";
 import type { BookLibrary, BookRecord } from "@/lib/books/types";
 
 type Props = {
@@ -68,6 +70,10 @@ export function BooksDashboard({ data }: Props) {
     [data.readByYear],
   );
   const maxYearCount = Math.max(...years.map(([, count]) => count), 1);
+  const readingActivity = useMemo(
+    () => buildReadingActivity(data.books),
+    [data.books],
+  );
   const ratedCount = data.books.filter((book) => book.rating !== null).length;
   const ratedBooks = data.books.filter((book) => book.rating !== null);
   const averageRating = ratedBooks.length > 0
@@ -178,6 +184,8 @@ export function BooksDashboard({ data }: Props) {
           </div>
         </article>
       </section>
+
+      <ReadingReplay activity={readingActivity} />
 
       <section className="books-shelf-navigation" aria-label="Library shelves">
         <Link href="/books/shelves/read" className="books-shelf-entrance books-shelf-read">

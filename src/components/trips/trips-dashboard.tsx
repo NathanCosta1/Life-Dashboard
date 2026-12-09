@@ -8,7 +8,7 @@ type Trip = {
   title: string;
   dates: string | null;
   year: number | null;
-  nights: number | null;
+  durationDays: number | null;
   place: string;
   notes: string[];
   total: number | null;
@@ -30,8 +30,8 @@ export function TripsDashboard({ data }: { data: { trips: Trip[] } }) {
   const priced = visibleTrips.filter((trip) => trip.total !== null);
   const unpriced = visibleTrips.filter((trip) => trip.total === null);
   const totalSpend = priced.reduce((sum, trip) => sum + (trip.total ?? 0), 0);
-  const recordedNights = visibleTrips.reduce((sum, trip) => sum + (trip.nights ?? 0), 0);
-  const tripsWithoutDuration = visibleTrips.filter((trip) => trip.nights === null).length;
+  const recordedDays = visibleTrips.reduce((sum, trip) => sum + (trip.durationDays ?? 0), 0);
+  const tripsWithoutDuration = visibleTrips.filter((trip) => trip.durationDays === null).length;
   const places = [...new Set(visibleTrips.map((trip) => trip.place))];
 
   return (
@@ -63,14 +63,14 @@ export function TripsDashboard({ data }: { data: { trips: Trip[] } }) {
       )}
       <section className="trips-summary" aria-label="Trip totals">
         <article><span>Trips</span><strong>{visibleTrips.length}</strong></article>
-        <article><span>Recorded nights</span><strong>{recordedNights}</strong><small>{tripsWithoutDuration} trips without duration</small></article>
+        <article><span>Recorded trip days</span><strong>{recordedDays}</strong><small>{tripsWithoutDuration} trips without duration</small></article>
         <article><span>Recorded spend</span><strong>{priced.length} trips</strong><small>${totalSpend.toLocaleString()}</small></article>
         <article><span>Spend not recorded</span><strong>{unpriced.length} trips</strong><small>No finance row</small></article>
       </section>
       <section className="trips-grid" aria-label={`${selectedYear} trip cards`}>
         {visibleTrips.map((trip) => (
           <article className="trips-card" key={trip.id}>
-            <aside className="trips-card-aside"><span className="trips-card-year">{trip.year ?? "Undated"}</span><span className="trips-card-stamp">{trip.nights === null ? "Length not provided" : trip.nights === 0 ? "Day trip" : `${trip.nights} nights`}</span></aside>
+            <aside className="trips-card-aside"><span className="trips-card-year">{trip.year ?? "Undated"}</span><span className="trips-card-stamp">{trip.durationDays === null ? "Length not provided" : `${trip.durationDays} days`}</span></aside>
             <div className="trips-card-body">
               <h3>{trip.title}</h3>
               <p className="trips-card-dates">{trip.dates ?? "Dates not provided"}</p>
@@ -91,7 +91,6 @@ export function TripsDashboard({ data }: { data: { trips: Trip[] } }) {
         ))}
       </section>
       {visibleTrips.length === 0 && <p className="trips-no-cost">No trips loaded for this year.</p>}
-      <footer className="trips-place-route"><p>Data as of Dec 1, 2026</p></footer>
     </main>
   );
 }

@@ -5,7 +5,7 @@ export type TvShow = {
   withMaddy: boolean | null;
   finished: boolean | null;
   notes: string | null;
-  service: "Not listed";
+  service: string | null;
   sourceRow: number;
 };
 
