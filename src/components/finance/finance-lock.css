@@ -1,0 +1,179 @@
+.finance-lock-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 6vw, 72px);
+}
+
+.finance-lock-panel {
+  width: min(100%, 620px);
+  border: 1px solid rgba(201, 170, 105, 0.48);
+  padding: clamp(24px, 6vw, 54px);
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(201, 170, 105, 0.12), transparent 55%),
+    #111a27;
+  box-shadow: 12px 12px 0 rgba(0, 0, 0, 0.22);
+}
+
+.finance-lock-kicker {
+  margin: 0;
+  color: #d3b873;
+  font: 800 10px var(--font-geist-mono), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.finance-lock-art {
+  width: min(100%, 340px);
+  margin: 18px auto 4px;
+}
+
+.finance-lock-art svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.finance-lock-shackle,
+.finance-lock-body {
+  fill: none;
+  stroke: #d3b873;
+  stroke-width: 10px;
+}
+
+.finance-lock-body {
+  fill: #d3b873;
+}
+
+.finance-lock-keyhole {
+  fill: #111a27;
+}
+
+.finance-lock-face {
+  fill: #e6b486;
+}
+
+.finance-lock-hair {
+  fill: #342d31;
+}
+
+.finance-lock-shirt {
+  fill: #527b79;
+}
+
+.finance-lock-neck {
+  fill: #d99d72;
+}
+
+.finance-lock-face-line {
+  fill: none;
+  stroke: #453038;
+  stroke-linecap: round;
+  stroke-width: 3px;
+}
+
+.finance-lock-arm {
+  fill: none;
+  stroke: #527b79;
+  stroke-linecap: round;
+  stroke-width: 19px;
+}
+
+.finance-lock-sleeve {
+  fill: #527b79;
+}
+
+.finance-lock-hand {
+  fill: #e6b486;
+  stroke: #e6b486;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 12px;
+}
+
+.finance-lock-finger {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: finance-finger-wag 1s ease-in-out infinite alternate;
+}
+
+.finance-lock-panel h1 {
+  margin: 8px 0 26px;
+  color: #f0eadc;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(42px, 9vw, 70px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  text-align: center;
+}
+
+.finance-lock-form {
+  width: min(100%, 360px);
+  margin: 0 auto;
+}
+
+.finance-lock-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #c3ccca;
+  font: 800 10px var(--font-geist-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.finance-lock-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.finance-lock-controls input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(240, 234, 220, 0.35);
+  border-radius: 0;
+  padding: 12px 14px;
+  color: #f0eadc;
+  background: #0b111b;
+  font: 700 18px var(--font-geist-mono), monospace;
+  letter-spacing: 0.3em;
+}
+
+.finance-lock-controls input:focus-visible,
+.finance-lock-controls button:focus-visible {
+  outline: 2px solid #d3b873;
+  outline-offset: 3px;
+}
+
+.finance-lock-controls button {
+  min-width: 100px;
+  border: 1px solid #d3b873;
+  padding: 10px 16px;
+  color: #111a27;
+  background: #d3b873;
+  font: 800 11px var(--font-geist-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.finance-lock-controls button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.finance-lock-error {
+  margin: 10px 0 0;
+  color: #f0a59a;
+  font-size: 13px;
+}
+
+@keyframes finance-finger-wag {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finance-lock-finger {
+    animation: none;
+  }
+}

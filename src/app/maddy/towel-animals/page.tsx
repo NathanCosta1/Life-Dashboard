@@ -6,7 +6,7 @@ export default async function TowelAnimalsPage() {
   return (
     <main className="maddy-page">
       <Link href="/maddy" className="maddy-back"><span aria-hidden="true">←</span> Maddy</Link>
-      <header className="maddy-section-heading" style={{ marginTop: 18 }}><div><p>Document order</p><h2>Towel Animals</h2></div><p>{data.towelAnimals.length} entries</p></header>
+      <header className="maddy-section-heading" style={{ marginTop: 18 }}><div><h2>Towel Animals</h2></div><p>{data.towelAnimals.length} entries</p></header>
       <section className="maddy-grid" aria-label="Towel animal entries">
         {data.towelAnimals.map((animal, index) => (
           <article className="maddy-towel-card" key={animal.id}>

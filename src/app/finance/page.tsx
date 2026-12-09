@@ -5,6 +5,8 @@ import {
   SAVINGS_RATE_DEFINITION,
 } from "@/lib/finance/savings-rate";
 import { loadSavingsRateData } from "@/lib/finance/savings-rate-data";
+import { FinanceLock } from "@/components/finance/finance-lock";
+import { isFinanceUnlocked } from "@/lib/finance/access";
 
 const financeAreas = [
   {
@@ -52,6 +54,8 @@ const financeAreas = [
 ];
 
 export default async function FinancePage() {
+  if (!(await isFinanceUnlocked())) return <FinanceLock />;
+
   const savingsRate = await loadSavingsRateData();
   return (
     <div className="min-h-screen px-6 py-8 sm:px-10 lg:px-12">

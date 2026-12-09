@@ -16,6 +16,7 @@ export function getQuoteWheelTargetRotation(
   index: number,
   quoteCount: number,
   currentRotation: number,
+  fullTurns = 5,
 ): number {
   if (!Number.isInteger(quoteCount) || quoteCount <= 0) {
     throw new RangeError("Quote count must be a positive integer.");
@@ -26,10 +27,13 @@ export function getQuoteWheelTargetRotation(
   if (!Number.isFinite(currentRotation)) {
     throw new RangeError("Current rotation must be a finite number.");
   }
+  if (!Number.isInteger(fullTurns) || fullTurns <= 0) {
+    throw new RangeError("Full turns must be a positive integer.");
+  }
 
   const slice = 360 / quoteCount;
   const selectedCenter = (index + 0.5) * slice;
   const currentPosition = ((selectedCenter + currentRotation) % 360 + 360) % 360;
   const alignment = (360 - currentPosition) % 360;
-  return currentRotation + 5 * 360 + alignment;
+  return currentRotation + fullTurns * 360 + alignment;
 }

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import "../themes.css";
+import "@/components/finance/finance-lock.css";
 
 export default function FinanceLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();

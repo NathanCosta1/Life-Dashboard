@@ -34,15 +34,13 @@ export function QuotesWheel({
   const [isSpinning, setIsSpinning] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState<QuoteEntry | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const wheelRef = useRef<HTMLDivElement | null>(null);
-  const rotationRef = useRef(0);
-  const animationRef = useRef<Animation | null>(null);
+  const [wheelRotation, setWheelRotation] = useState(0);
+  const [spinDuration, setSpinDuration] = useState(2_500);
   const timerRef = useRef<number | null>(null);
   const wheelBackground = createWheelGradient(quotes.length);
 
   useEffect(
     () => () => {
-      animationRef.current?.cancel();
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     },
     [],
@@ -60,49 +58,29 @@ export function QuotesWheel({
     const targetRotation = getQuoteWheelTargetRotation(
       index,
       quotes.length,
-      rotationRef.current,
+      wheelRotation,
+      prefersReducedMotion ? 1 : 5,
     );
+    const duration = prefersReducedMotion ? 900 : 2_500;
     setSelectedQuote(null);
     setIsSpinning(true);
+    setWheelRotation(targetRotation);
+    setSpinDuration(duration);
     setAnnouncement("The quote wheel is turning.");
 
     const finishSpin = () => {
-      if (wheelRef.current) {
-        wheelRef.current.style.transform = `rotate(${targetRotation}deg)`;
-      }
-      rotationRef.current = targetRotation;
-      animationRef.current?.cancel();
-      animationRef.current = null;
       timerRef.current = null;
       setSelectedQuote(quote);
       setIsSpinning(false);
       setAnnouncement(`Quote selected: ${quote.text}`);
     };
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finishSpin();
-      return;
-    }
-
-    const animation = wheelRef.current?.animate(
-      [
-        { transform: `rotate(${rotationRef.current}deg)` },
-        { transform: `rotate(${targetRotation}deg)` },
-      ],
-      {
-        duration: 2_500,
-        easing: "cubic-bezier(0.12, 0.78, 0.18, 1)",
-        fill: "forwards",
-      },
-    );
-
-    if (animation) {
-      animationRef.current = animation;
-      animation.onfinish = finishSpin;
-    } else {
-      timerRef.current = window.setTimeout(finishSpin, 1_800);
-    }
+    timerRef.current = window.setTimeout(finishSpin, duration);
   }
+
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
 
   return (
     <div className="quotes-draw-grid">
@@ -110,9 +88,12 @@ export function QuotesWheel({
         <div className="quotes-wheel-case">
           <div className="quotes-wheel-stage">
             <div
-              ref={wheelRef}
               className="quotes-wheel"
-              style={{ background: wheelBackground }}
+              style={{
+                background: wheelBackground,
+                transform: `rotate(${wheelRotation}deg)`,
+                transitionDuration: `${spinDuration}ms`,
+              }}
               aria-hidden="true"
             />
             <span className="quotes-wheel-pointer" aria-hidden="true" />
@@ -121,38 +102,20 @@ export function QuotesWheel({
               className="quotes-wheel-hub"
               data-testid="quotes-wheel-center"
               aria-label={isSpinning ? "Quote wheel is spinning" : "Spin the quote wheel"}
-              aria-describedby="quotes-wheel-instruction"
               onClick={spin}
               disabled={isSpinning || quotes.length === 0}
             >
-              <span>FIELD</span>
-              <strong>{isSpinning ? "TURNING" : quotes.length > 0 ? "NOTES" : "EMPTY"}</strong>
-              <i />
-              <small>{isSpinning ? "WAIT" : quotes.length > 0 ? "TAP TO DRAW" : "NO ENTRIES"}</small>
+              <strong>SPIN</strong>
             </button>
           </div>
         </div>
 
-        <div className="quotes-wheel-readout">
-          <div className="quotes-entry-count">
-            <span>Entries in rotation</span>
-            <strong>{quotes.length.toString().padStart(2, "0")}</strong>
-          </div>
-          <p id="quotes-wheel-instruction">
-            Tap the center of the dial to draw one saved quote.
-          </p>
-        </div>
-        <p className="quotes-wheel-caption">Each saved row gets one equal slice. A draw never removes it.</p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {announcement}
         </p>
       </section>
 
       <section className="quotes-reader">
-        <div className="quotes-reader-head">
-          <span>{selectedQuote ? "THE DRAW" : "SOUNDING CHAMBER"}</span>
-          <span>{selectedQuote ? "Selected line" : "Quotes / archive"}</span>
-        </div>
         {selectedQuote ? (
           <div className="quotes-reader-content">
             <span className="quotes-open-mark" aria-hidden="true">“</span>
@@ -182,19 +145,12 @@ export function QuotesWheel({
               <span>{quotes.length.toString().padStart(2, "0")}</span>
               <i />
             </div>
-            <p>One line, brought into focus.</p>
-            <span>Use the dial to draw from the saved collection.</span>
           </div>
         ) : (
           <div className="quotes-reader-empty">
-            <p>No quote rows are ready to draw.</p>
-            <span>Add quote text to the source sheet, then refresh this page.</span>
+            <p className="quotes-reader-empty-message">No quotes yet.</p>
           </div>
         )}
-        <div className="quotes-reader-foot">
-          <span>PERSONAL COLLECTION</span>
-          <span aria-hidden="true">✳</span>
-        </div>
       </section>
 
       {issues.length > 0 && (

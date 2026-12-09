@@ -48,7 +48,7 @@ export function RacesDashboard({ data }: { data: RaceLibrary }) {
       <header className="races-header">
         <div className="races-header-bib" aria-hidden="true"><span>RACE</span><strong>RUN</strong></div>
         <div>
-          <p>Finish-line record / personal archive</p>
+          <p>Finish-line record</p>
           <h1>Races</h1>
         </div>
         <div className="races-header-count">

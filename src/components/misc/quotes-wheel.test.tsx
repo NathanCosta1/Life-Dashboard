@@ -20,7 +20,10 @@ describe("QuotesWheel", () => {
 
     expect(html).toMatch(/<button[^>]*data-testid="quotes-wheel-center"[^>]*aria-label="Spin the quote wheel"/);
     expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain("Tap the center of the dial to draw one saved quote.");
-    expect(html).not.toContain("Spin for a quote");
+    expect(html).toContain("<strong>SPIN</strong>");
+    expect(html).not.toContain("Tap the center of the dial");
+    expect(html).not.toContain("Each saved row gets one equal slice");
+    expect(html).not.toContain("Use the dial to draw");
+    expect(html).not.toContain("PERSONAL COLLECTION");
   });
 });

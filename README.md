@@ -14,16 +14,19 @@ Share each spreadsheet with the service account email as a Viewer. The helper ac
 a spreadsheet ID and A1 range, maps the first row to field names, and lets callers
 parse each row into a typed value. Reads are cached for one hour by default.
 
-The optional Secret vault has two server-only settings. Set both values in `.env.local`
-and never reuse the session secret as a public value:
+Finance and the optional Secret vault share the same PIN and server-only session
+secret and signed 30-minute session. Set both values in `.env.local` and never
+expose the session secret:
 
 ```text
 SECRET_VAULT_PIN=1234
 SECRET_VAULT_SESSION_SECRET=a-long-random-server-side-secret
 ```
 
-Without both values the vault remains locked. The `inspect:secret` command reports
-tab dimensions only and intentionally does not print source values.
+Without both values Finance and the vault remain locked. The PIN is a convenience
+gate, not strong protection against determined online guessing; use a random PIN
+and keep private sheets restricted to the service account. The `inspect:secret`
+command reports tab dimensions only and intentionally does not print source values.
 
 The Finance integration should use stable spreadsheet IDs and named ranges or
 sheet tabs rather than relying on a Google Drive folder path. Moving a sheet
@@ -59,6 +62,9 @@ counts, and basic inferred types. It intentionally does not print cell contents.
 - Dashboard
 - Finance
 - Music
+  - Albums to Listen
+  - Year in Review
+  - Discovery Map
 - Maddy
   - Song of the Year
 - Games
@@ -92,6 +98,23 @@ Maddy's Song of the Year artwork is matched against the title and artist in each
 source line using iTunes Search, with exact MusicBrainz/Cover Art Archive fallback.
 Only the artwork URL is cached (for 30 days); images remain hosted by their
 catalog providers. Unmatched songs show an explicit cover placeholder.
+
+Music Discovery searches artists and tracks from the annual playlists and album
+list read from `GOOGLE_SHEET_ID_MUSIC`; its featured artists are ranked by
+distinct years and playlist appearances. It uses the existing one-hour Music
+data cache and requires no additional source or inspector. AI recommendations
+are optional: only selected seeds and preferences are sent to OpenRouter, never
+the full library or listening map. The route requests structured JSON and only
+accepts providers that support the requested parameters; it reports the routed
+model and tolerates common response wrappers. The public endpoint's in-memory
+per-client limit is best-effort, not a deployment-wide spending cap, so
+configure provider-side usage limits as well.
+
+Books Reading Replay derives monthly completions from Goodreads `Date Read`
+values for the `read` shelf. Its page estimate sums the listed edition page
+counts once per dated book record; missing page counts and undated records are
+excluded. The export has one `Date Read` per book, so the estimate does not
+allocate earlier rereads to their original months.
 
 ## Adding or updating a module
 

@@ -8,12 +8,12 @@ export default async function SongOfYearPage() {
   return (
     <main className="maddy-page">
       <Link href="/maddy" className="maddy-back"><span aria-hidden="true">←</span> Maddy</Link>
-      <header className="maddy-section-heading" style={{ marginTop: 18 }}><div><p>Annual pick</p><h2>Song of the Year</h2></div></header>
+      <header className="maddy-section-heading" style={{ marginTop: 18 }}><div><h2>Song of the Year</h2></div></header>
       {current && (
         <section className="maddy-song-feature">
           <SongArtwork line={current.line} year={current.year} variant="feature" />
           <div className="maddy-song-feature-copy">
-            <span>{current.year} Song of the Year</span>
+            <span>{current.year}</span>
             <h2>{current.line}</h2>
           </div>
         </section>
@@ -29,9 +29,6 @@ export default async function SongOfYearPage() {
           </article>
         ))}
       </section>
-      <p className="maddy-song-art-note">
-        Artwork is matched against the title and artist in each source line. Matching artwork URLs are cached for 30 days.
-      </p>
     </main>
   );
 }

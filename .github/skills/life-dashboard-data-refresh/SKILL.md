@@ -89,6 +89,42 @@ or its source contract materially changes. At minimum, record:
   loader. Refresh after changing a song line; a cached artwork match expires
   within 30 days.
 
+### Books / Reading Replay
+
+- Source: `GOOGLE_SHEET_ID_BOOKS`, tab `goodreads_library_export`; no additional
+  source or cache is introduced. Use `npm run inspect:books` to review headers,
+  column coverage, shelf counts, and dated-year coverage without printing book
+  titles or reviews.
+- Monthly completion counts use records on the `read` shelf with a valid
+  `Date Read`; the month is the recorded completion month. Undated records are
+  excluded and counted separately in the all-years view.
+- Estimated pages sum `Number of Pages` once per dated book record. Missing
+  page counts are excluded and coverage is displayed. The figure estimates
+  listed edition length, not pages physically read; `Read Count` is not
+  multiplied because the export only supplies one `Date Read` per book and
+  cannot assign earlier rereads to their months.
+- Derived calculations and tests: `src/lib/books/reading-activity.ts` and
+  `src/lib/books/reading-activity.test.ts`; UI: `src/components/books/reading-replay.tsx`.
+
+### Music Discovery
+
+- Source: the existing `GOOGLE_SHEET_ID_MUSIC` / `My Apple Music Library`
+  annual Replay and Everything playlists; no new sheet contract is introduced.
+- The searchable catalog includes artists and distinct tracks from annual lists
+  and the album list. Featured artists are ranked by distinct annual years, then
+  playlist count; all catalog entries remain searchable. The existing Music
+  loader caches source reads for one hour.
+- Optional AI recommendations send only the seed names, exploration setting,
+  and user-entered preferences to the configured OpenRouter model. The full
+  source sheet and listening map are not included. The route requests strict
+  JSON-schema output and requires the selected provider to support all
+  parameters, then normalizes common response shapes and reports the routed
+  model. Its in-memory per-client request limit is best-effort, not shared
+  across serverless instances, so provider-side usage limits are still required.
+- UI and route: `src/app/music/discover`, `src/components/music/music-discovery.tsx`,
+  and `src/app/api/music/recommendations/route.ts`. Focused behavior tests are in
+  `src/lib/music/discovery.test.ts` and the recommendation route test.
+
 2. Inspect the relevant source before changing it. Run the matching inspector and review:
    - Actual headers and tab names.
    - Populated row counts.

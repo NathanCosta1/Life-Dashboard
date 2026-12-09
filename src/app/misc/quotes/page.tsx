@@ -14,16 +14,12 @@ export default async function QuotesPage() {
 
         <header className="quotes-header">
           <div>
-            <p className="quotes-eyebrow"><span>Miscellaneous</span> / collection 07</p>
+            <p className="quotes-eyebrow"><span>Miscellaneous</span></p>
             <h1>Quote <em>Wheel</em></h1>
-            <p className="quotes-intro">
-              A rotating index of saved words, with the context kept beside them.
-            </p>
           </div>
           <div className="quotes-header-seal" aria-label={`${library.quotes.length} quote entries`}>
-            <span>ARCHIVE</span>
+            <span>QUOTES</span>
             <strong>{library.quotes.length.toString().padStart(2, "0")}</strong>
-            <span>ENTRIES</span>
           </div>
         </header>
 
